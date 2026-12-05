@@ -14,4 +14,4 @@
 
 ## 画面デザイン
 
-MVPの画面デザイン（8画面、タップで画面遷移を試せます）：https://claude.ai/artifact/MHqG1nGZ3nuJ8tMEW24vKo
+MVPの画面デザイン（11画面、タップで画面遷移を試せます）：https://claude.ai/artifact/MHqG1nGZ3nuJ8tMEW24vKo
