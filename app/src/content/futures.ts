@@ -10,6 +10,8 @@
  * 「史実」の文は、公開前に歴史監修を受けること。
  */
 
+import { naraFutures } from './futures-nara';
+
 export interface FutureStep {
   when: string;
   text: string;
@@ -30,6 +32,8 @@ export interface DecisionFutures {
   historical?: string[];
   /** 史実では何が選ばれたか（unknown・future のときは、その説明） */
   note: string;
+  /** 史実クイズのヒント（mode が history のとき）。答えそのものは書かない */
+  hint?: string;
   options: Record<string, Future>;
 }
 
@@ -38,7 +42,7 @@ const l = (when: string, text: string): FutureStep => ({ when, text, legend: tru
 
 const FUTURE_NOTE = 'これは今、各地で向き合っている、まだ答えの出ていない問いです。どの道も、これからの未来のシミュレーションです。';
 
-export const futures: Record<string, DecisionFutures> = {
+const baseFutures: Record<string, DecisionFutures> = {
   /* ───────── 柚木宿 ───────── */
   'ch1-rice': {
     mode: 'history',
@@ -629,6 +633,31 @@ export const futures: Record<string, DecisionFutures> = {
     },
   },
 };
+
+/** 史実クイズのヒント。答えを言わずに、考える手がかりだけを渡す */
+const HINTS: Record<string, string> = {
+  'ch1-rice': '飢饉の年、豊かな商人が米やかゆを配ることには「施行」という名前があった。',
+  'ch1-traveler': '幕府や藩は、飢えた人々のために「お救い〇〇」をつくった。',
+  'ch2-future': '明治の中ごろから、地方の人口と東京の人口はどう変わっていった？',
+  'ch2-industry': '明治の日本の最大の輸出品を思い出してみよう。',
+  'tang-water': '陸羽は『茶経』で、水を「上・中・下」の三つに分けた。',
+  'tang-gift': '815年、嵯峨天皇は近江などに、あるものを「植え」させた。',
+  'heian-plant': '遣唐使が終わったあと、茶の記録はどうなったか。',
+  'song-teach': '栄西は帰国後、茶の作り方や効き目を一冊の本にまとめた。',
+  'song-gift': '佐賀の背振山には、「日本の茶のはじまりの地」という言い伝えがある。',
+  'uji1-purpose': '栄西の本の名前は『喫茶〇〇記』。体を守るという意味の言葉が入る。',
+  'uji1-plant': '室町時代、将軍家が好んだ「七名園」の茶の産地はどこだった？',
+  'uji2-cover': '宇治の茶師だけに許された、手間のかかる育て方があった。',
+  'uji2-bowl': 'わび茶では、豪華な唐物より、素朴な器が好まれるようになった。',
+  'ming-brew': '今、日本で急須でいれる茶は、粉と葉のどちら？',
+  'ming-go': '宇治には今も、中国風の建物が並ぶ黄檗宗の寺がある。',
+  'uji3-market': '永谷宗円の茶を買った茶商の店は、今も東京・日本橋にある。',
+  'uji4-color': 'アメリカは1883年、粗悪な茶の輸入を禁じる法律をつくった。',
+  'uji4-future': '今、日本で多くつくられ、海外でも人気の茶は何色？',
+};
+for (const [id, hint] of Object.entries(HINTS)) baseFutures[id].hint = hint;
+
+export const futures: Record<string, DecisionFutures> = { ...baseFutures, ...naraFutures };
 
 export function futuresOf(decisionId: string): DecisionFutures | undefined {
   return futures[decisionId];

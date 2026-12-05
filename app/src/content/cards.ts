@@ -2,7 +2,7 @@ import type { CardDef, CardType } from './types';
 
 const v = (kind: CardDef['visual']['kind'], label: string, alt: string): CardDef['visual'] => ({ kind, ratio: '3 / 4', label, alt });
 
-/** 図鑑カード。柚木宿シーズンの地名・人物は創作。宇治シーズンは主人公と「茶の記」だけが創作。 */
+/** 図鑑カード。柚木宿シーズンの地名・人物は創作。宇治・奈良シーズンは主人公と受け継がれる記録だけが創作。 */
 export const cards: CardDef[] = [
   // 人物
   { id: 'p-oito', no: 1, type: 'person', name: 'お糸', kana: 'おいと', label: '創作', chapter: 'ch1', description: '柚木宿の旅籠の娘。天保の飢饉の冬、十五歳で蔵の米をどうするかを決めた。', visual: v('イラスト', 'お糸の立ち姿', 'イラスト：着物姿のお糸') },
@@ -103,6 +103,55 @@ export const cards: CardDef[] = [
   { id: 'u-pl-obaku-china', no: 86, type: 'place', name: '黄檗山萬福寺（福建）', kana: 'おうばくさんまんぷくじ', label: '史実', chapter: 'uji-ming', visitable: true, description: '中国・福建省福清の寺。隠元が住持をつとめた。宇治の萬福寺は、この寺にならって名づけられた。', visual: v('写真', '福建の黄檗山', '写真：福建の山中の萬福寺') },
   { id: 'u-th-chaho', no: 87, type: 'thing', name: '紫砂の急須', kana: 'しさのきゅうす', label: '史実', chapter: 'uji-ming', description: '明の時代、江蘇の宜興で焼かれた土の急須（茶壺）。葉の茶を淹れる道具として広まり、日本でも珍重された。', visual: v('写真', '紫砂の急須', '写真：赤茶色の小さな急須') },
   { id: 'u-w-sancha', no: 88, type: 'word', name: '散茶', kana: 'さんちゃ', label: '史実', chapter: 'uji-ming', description: '固めたり粉にしたりせず、葉のまま乾かした茶。明の時代に広まり、湯にひたして飲む飲み方が主流になった。', visual: v('図解', '団茶・抹茶・散茶', '図解：唐・宋・明の茶の形のちがい') },
+  /* ── 奈良シーズン（木の文化）。主人公7人と「梁の墨書」は創作 ── */
+  // 人物
+  { id: 'n-p-enri', no: 89, type: 'person', name: '延理', kana: 'えんり', label: '創作', chapter: 'nara-588', description: '百済から倭へ渡った瓦づくりの弟子。倭で初めて瓦を焼いた一人。', visual: v('イラスト', '延理の立ち姿', 'イラスト：百済の装いの少年、延理') },
+  { id: 'n-p-umako', no: 90, type: 'person', name: '蘇我馬子', kana: 'そがのうまこ', label: '史実', chapter: 'nara-588', description: '飛鳥時代の大臣（?〜626）。仏教を重んじ、日本で最初の本格的な寺院・飛鳥寺（法興寺）を建てた。', visual: v('イラスト', '蘇我馬子', 'イラスト：飛鳥時代の装いの蘇我馬子') },
+  { id: 'n-p-kawarahakase', no: 91, type: 'person', name: '瓦博士', kana: 'かわらはかせ', label: '史実', chapter: 'nara-588', description: '588年に百済から送られた瓦づくりの技術者たち。『日本書紀』に4人の名が記されている。', visual: v('イラスト', '百済の瓦博士', 'イラスト：窯の前に立つ百済の技術者') },
+  { id: 'n-p-torimaro', no: 92, type: 'person', name: '鳥麻呂', kana: 'とりまろ', label: '創作', chapter: 'nara-711', description: '奈良時代の初め、法隆寺の再建に加わった若い木工。', visual: v('イラスト', '鳥麻呂の立ち姿', 'イラスト：奈良時代の木工、鳥麻呂') },
+  { id: 'n-p-aju', no: 93, type: 'person', name: '阿寿', kana: 'あじゅ', label: '創作', chapter: 'nara-1195', description: '宋から来た工人の見習い。陳和卿のもとで東大寺の再建に加わった。', visual: v('イラスト', '阿寿の立ち姿', 'イラスト：宋の工人の装いの少年、阿寿') },
+  { id: 'n-p-chogen', no: 94, type: 'person', name: '重源', kana: 'ちょうげん', label: '史実', chapter: 'nara-1195', description: '鎌倉時代の僧（1121〜1206）。宋に渡った経験を生かし、焼けた東大寺の再建を指揮した。', visual: v('イラスト', '重源', 'イラスト：数珠を持つ老僧、重源') },
+  { id: 'n-p-chinnakei', no: 95, type: 'person', name: '陳和卿', kana: 'ちんなけい', label: '史実', chapter: 'nara-1195', description: '宋から来た工人。重源に協力し、焼けた大仏の頭を鋳物で修理した。', visual: v('イラスト', '陳和卿', 'イラスト：宋の工人、陳和卿') },
+  { id: 'n-p-unkei', no: 96, type: 'person', name: '運慶', kana: 'うんけい', label: '史実', chapter: 'nara-1195', description: '鎌倉時代の仏師。1203年、快慶らとともに東大寺南大門の金剛力士像をつくった。', visual: v('イラスト', '運慶', 'イラスト：のみを持つ仏師、運慶') },
+  { id: 'n-p-rin', no: 97, type: 'person', name: 'りん', kana: 'りん', label: '創作', chapter: 'nara-1709', description: '江戸時代の奈良の町の娘。大仏殿の再建のための寄付の帳面をつけた。', visual: v('イラスト', 'りんの立ち姿', 'イラスト：帳面を抱えた町娘、りん') },
+  { id: 'n-p-kokei', no: 98, type: 'person', name: '公慶', kana: 'こうけい', label: '史実', chapter: 'nara-1709', description: '江戸時代の東大寺の僧（1648〜1705）。全国を歩いて寄付を集め、大仏と大仏殿を再建したが、完成を見ずに亡くなった。', visual: v('イラスト', '公慶', 'イラスト：旅姿の僧、公慶') },
+  { id: 'n-p-fumi', no: 99, type: 'person', name: 'ふみ', kana: 'ふみ', label: '創作', chapter: 'nara-1910', description: '明治の写真師の娘。大仏殿の大修理を写真に記録した。', visual: v('イラスト', 'ふみの立ち姿', 'イラスト：写真機を抱えた明治の少女、ふみ') },
+  { id: 'n-p-osamu', no: 100, type: 'person', name: '修', kana: 'おさむ', label: '創作', chapter: 'nara-1949', description: '戦後の法隆寺で学んだ宮大工の見習い。金堂の火災に立ち会った。', visual: v('イラスト', '修の立ち姿', 'イラスト：鉢巻をした宮大工の見習い、修') },
+  { id: 'n-p-nishioka', no: 101, type: 'person', name: '西岡常一', kana: 'にしおかつねかず', label: '史実', chapter: 'nara-1949', description: '法隆寺の宮大工の棟梁（1908〜1995）。法隆寺の昭和の大修理や薬師寺の再建を手がけ、宮大工の口伝を伝えた。', visual: v('イラスト', '西岡常一', 'イラスト：手斧を持つ宮大工の棟梁') },
+  { id: 'n-p-yui', no: 102, type: 'person', name: 'ゆい', kana: 'ゆい', label: '創作', chapter: 'nara-2026', description: '奈良の高校生。職場体験で、梁の墨書に出会った。', visual: v('イラスト', 'ゆいの立ち姿', 'イラスト：制服姿の高校生、ゆい') },
+  // 場所
+  { id: 'n-pl-asukadera', no: 103, type: 'place', name: '飛鳥寺', kana: 'あすかでら', label: '史実', chapter: 'nara-588', visitable: true, description: '奈良県明日香村。蘇我馬子が建てた日本で最初の本格的な寺院（法興寺）。飛鳥大仏が今も残る。', visual: v('写真', '飛鳥寺', '写真：明日香村の飛鳥寺') },
+  { id: 'n-pl-horyuji', no: 104, type: 'place', name: '法隆寺', kana: 'ほうりゅうじ', label: '史実', chapter: 'nara-711', visitable: true, description: '奈良県斑鳩町。西院伽藍は現存する世界最古の木造建築群とされ、1993年に世界文化遺産に登録された。', visual: v('写真', '法隆寺西院伽藍', '写真：法隆寺の金堂と五重塔') },
+  { id: 'n-pl-wakakusa', no: 105, type: 'place', name: '若草伽藍跡', kana: 'わかくさがらんあと', label: '史実', chapter: 'nara-711', visitable: true, description: '法隆寺の境内にある、焼ける前の最初の伽藍の跡。1939年の発掘で、今の伽藍とは向きのちがう塔と金堂の跡が見つかった。', visual: v('写真', '若草伽藍跡の礎石', '写真：法隆寺境内の若草伽藍跡の礎石') },
+  { id: 'n-pl-nandaimon', no: 106, type: 'place', name: '東大寺南大門', kana: 'とうだいじなんだいもん', label: '史実', chapter: 'nara-1195', visitable: true, description: '重源の再建で建てられ、大仏様の姿を今に伝える門。運慶・快慶らの金剛力士像が立つ。', visual: v('写真', '東大寺南大門', '写真：巨大な柱が並ぶ東大寺南大門') },
+  { id: 'n-pl-suo', no: 107, type: 'place', name: '周防の山と佐波川', kana: 'すおうのやまとさばがわ', label: '史実', chapter: 'nara-1195', visitable: true, description: '今の山口県。重源はここの山から東大寺の巨木を切り出し、佐波川を下して運んだ。', visual: v('写真', '佐波川', '写真：山あいを流れる佐波川') },
+  { id: 'n-pl-daibutsuden', no: 108, type: 'place', name: '東大寺大仏殿', kana: 'とうだいじだいぶつでん', label: '史実', chapter: 'nara-1709', visitable: true, description: '1709年に再建された今の大仏殿。創建時より横幅はせまいが、世界最大級の木造建築。', visual: v('写真', '東大寺大仏殿', '写真：正面から見た東大寺大仏殿') },
+  { id: 'n-pl-dojo', no: 109, type: 'place', name: '寺の修理現場', kana: 'てらのしゅうりげんば', label: '史実', chapter: 'nara-2026', visitable: true, description: '各地の文化財の修理現場では、見学会が開かれることもある。修理の時にしか見られない木組みや墨書に出会える。', visual: v('写真', '修理現場の見学会', '写真：素屋根に覆われた寺の修理現場') },
+  // もの
+  { id: 'n-th-kawara', no: 110, type: 'thing', name: '飛鳥の瓦', kana: 'あすかのかわら', label: '史実', chapter: 'nara-588', description: '百済の技術で焼かれた日本で最初の瓦。一部は今も元興寺の屋根で使われている。', visual: v('写真', '飛鳥時代の軒丸瓦', '写真：花びらの文様の軒丸瓦') },
+  { id: 'n-th-shinbashira', no: 111, type: 'thing', name: '五重塔の心柱', kana: 'しんばしら', label: '史実', chapter: 'nara-711', description: '塔のまん中をつらぬく柱。法隆寺五重塔の心柱は、年輪から594年ごろに切られた檜とわかった。', visual: v('図解', '五重塔の断面と心柱', '図解：五重塔の断面。中央を心柱がつらぬく') },
+  { id: 'n-th-hinoki', no: 112, type: 'thing', name: '檜', kana: 'ひのき', label: '史実', chapter: 'nara-711', description: '香りがよく、腐りにくい木。法隆寺をはじめ、日本の寺や神社に多く使われてきた。', visual: v('写真', '檜の木肌', '写真：削った檜の木肌') },
+  { id: 'n-th-yosebashira', no: 113, type: 'thing', name: '寄木の柱', kana: 'よせぎのはしら', label: '史実', chapter: 'nara-1709', description: '芯の木のまわりに板を寄せ合わせ、鉄の輪や釘で締めた柱。江戸時代の大仏殿で使われた。', visual: v('図解', '寄木の柱の断面', '図解：芯の木と、まわりの板、鉄の輪') },
+  { id: 'n-th-koryo', no: 114, type: 'thing', name: '大仏殿の虹梁', kana: 'こうりょう', label: '伝承', chapter: 'nara-1709', description: '大仏殿の正面を支える大きな梁。日向の霧島山から運ばれたアカマツの巨木と伝わる。', visual: v('写真', '大仏殿の虹梁', '写真：大仏殿の正面上部の大梁') },
+  { id: 'n-th-photo', no: 115, type: 'thing', name: '明治の修理写真', kana: 'めいじのしゅうりしゃしん', label: '史実', chapter: 'nara-1910', description: '明治の文化財修理では、工事のようすが写真で記録された。今の修理の大切な手がかりになっている。', visual: v('写真', '明治の修理写真', '写真：足場に囲まれた明治の大仏殿') },
+  { id: 'n-th-truss', no: 116, type: 'thing', name: '大仏殿の鉄骨', kana: 'てっこつ', label: '史実', chapter: 'nara-1910', description: '明治の大修理で、大仏殿の屋根の中に入れられた鉄骨の骨組み。外からは見えない。', visual: v('図解', '屋根の中の鉄骨', '図解：大仏殿の屋根裏に組まれた鉄骨') },
+  { id: 'n-th-hekiga', no: 117, type: 'thing', name: '法隆寺金堂壁画', kana: 'ほうりゅうじこんどうへきが', label: '史実', chapter: 'nara-1949', description: '7世紀の終わりごろに描かれた仏の壁画。1949年の火災で焼けたが、焼けた壁画は今も保存されている。', visual: v('写真', '金堂壁画', '写真：焼損前の法隆寺金堂壁画の模写') },
+  { id: 'n-th-yariganna', no: 118, type: 'thing', name: '槍鉋', kana: 'やりがんな', label: '史実', chapter: 'nara-1949', description: '槍の穂先のような刃で木の表面を削る、古代の大工道具。西岡常一らが復元して使った。', visual: v('写真', '槍鉋', '写真：槍のような形の鉋') },
+  { id: 'n-th-bokusho', no: 119, type: 'thing', name: '梁の墨書', kana: 'はりのぼくしょ', label: '創作', chapter: 'nara-2026', description: '七つの時代の工人や人々が、次に直す人へ書き継いだ一行（物語の中の存在）。実際の修理でも、昔の大工の書き込みが見つかることがある。', visual: v('史料', '梁の墨書', '史料風イラスト：梁の裏の墨書き') },
+  // ことば
+  { id: 'n-w-soseki', no: 120, type: 'word', name: '礎石', kana: 'そせき', label: '史実', chapter: 'nara-588', description: '柱の下に置く石。柱を土から離して、根もとが腐るのを防ぐ。寺の建築とともに大陸から伝わった。', visual: v('図解', '礎石建ち', '図解：石の上に立つ柱') },
+  { id: 'n-w-hottate', no: 121, type: 'word', name: '掘立柱', kana: 'ほったてばしら', label: '史実', chapter: 'nara-588', description: '地面に穴を掘って柱を立てる建て方。早く建てられるが、柱の根もとが腐りやすい。', visual: v('図解', '掘立柱', '図解：地面に埋めた柱') },
+  { id: 'n-w-nenrin', no: 122, type: 'word', name: '年輪年代法', kana: 'ねんりんねんだいほう', label: '史実', chapter: 'nara-711', description: '木の年輪の幅のならびから、その木が何年に切られたかを調べる方法。', visual: v('図解', '年輪年代法', '図解：年輪の幅をくらべて年代を調べる') },
+  { id: 'n-w-garan', no: 123, type: 'word', name: '伽藍', kana: 'がらん', label: '史実', chapter: 'nara-711', description: '寺の建物の集まり。塔・金堂・講堂・回廊などの並び方を「伽藍配置」という。', visual: v('図解', '法隆寺の伽藍配置', '図解：金堂と五重塔が並ぶ伽藍配置') },
+  { id: 'n-w-daibutsuyo', no: 124, type: 'word', name: '大仏様', kana: 'だいぶつよう', label: '史実', chapter: 'nara-1195', description: '重源が東大寺の再建で取り入れた、宋の建築にならった工法。天竺様ともいう。', visual: v('図解', '大仏様の組物', '図解：挿肘木と貫') },
+  { id: 'n-w-nuki', no: 125, type: 'word', name: '貫', kana: 'ぬき', label: '史実', chapter: 'nara-1195', description: '柱に穴をあけ、横につらぬいて柱どうしをつなぐ材。建物を揺れに強くする。', visual: v('図解', '貫', '図解：柱をつらぬく横木') },
+  { id: 'n-w-kanjin', no: 126, type: 'word', name: '勧進', kana: 'かんじん', label: '史実', chapter: 'nara-1709', description: '寺や仏像を建てたり直したりするために、広く人々から寄付を集めること。', visual: v('図解', '勧進', '図解：寄付を集めて歩く僧') },
+  { id: 'n-w-koshaji', no: 127, type: 'word', name: '古社寺保存法', kana: 'こしゃじほぞんほう', label: '史実', chapter: 'nara-1910', description: '1897年にできた、古い寺や神社の建物や宝物を国が守るための法律。今の文化財保護法のもとになった。', visual: v('図解', '古社寺保存法', '図解：国が古い寺を守るしくみ') },
+  { id: 'n-w-bunkazai', no: 128, type: 'word', name: '文化財保護法', kana: 'ぶんかざいほごほう', label: '史実', chapter: 'nara-1949', description: '1950年にできた文化財を守る法律。法隆寺金堂の火災がきっかけになった。1月26日は「文化財防火デー」。', visual: v('図解', '文化財保護法', '図解：文化財を守るしくみ') },
+  { id: 'n-w-miyadaiku', no: 129, type: 'word', name: '宮大工', kana: 'みやだいく', label: '史実', chapter: 'nara-1949', description: '寺や神社の建築や修理を専門にする大工。', visual: v('図解', '宮大工の道具', '図解：手斧・鉋・墨壺') },
+  { id: 'n-w-takumi', no: 130, type: 'word', name: '伝統建築工匠の技', kana: 'でんとうけんちくこうしょうのわざ', label: '史実', chapter: 'nara-2026', description: '木造の建物を受け継ぐための日本の伝統技術。2020年にユネスコの無形文化遺産に登録された。', visual: v('図解', '伝統建築工匠の技', '図解：大工・屋根葺き・左官などの技') },
+  { id: 'n-w-shikinen', no: 131, type: 'word', name: '式年遷宮', kana: 'しきねんせんぐう', label: '史実', chapter: 'nara-2026', description: '伊勢神宮で、20年ごとに社殿を新しく建て替える行事。技を次の世代に伝える役割もある。', visual: v('図解', '式年遷宮', '図解：となりの敷地に建てられた新しい社殿') },
+  { id: 'n-w-bunkazaimori', no: 132, type: 'word', name: 'ふるさと文化財の森', kana: 'ふるさとぶんかざいのもり', label: '史実', chapter: 'nara-2026', description: '文化財の修理に使う木や檜皮などを育て、確保するために、文化庁が設定している森。', visual: v('図解', 'ふるさと文化財の森', '図解：修理用の木を育てる森') },
 ];
 
 export const cardTypeLabel: Record<CardType, string> = { person: '人物', place: '場所', thing: 'もの', word: 'ことば' };

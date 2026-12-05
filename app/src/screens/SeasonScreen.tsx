@@ -86,7 +86,7 @@ export default function SeasonScreen() {
           <section className="section" aria-label="あなたの選択と、その未来">
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '0 4px' }}>
               <h2 className="t-title3">あなたの選択と、その未来</h2>
-              {judged.length > 0 && <p className="t-footnote c-3">史実と同じ選択　{sameCount} / {judged.length}　・　史実とちがう選択は「もしも」の未来になりました</p>}
+              {judged.length > 0 && <p className="t-footnote c-3">史実クイズ　的中 {sameCount} / {judged.length}　・　はずれた選択は「もしも」の未来になりました</p>}
             </div>
             <ol className="card" style={{ listStyle: 'none', margin: 0, padding: '8px 20px' }}>
               {futures.map((f, i) => (

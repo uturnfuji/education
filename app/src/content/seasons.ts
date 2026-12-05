@@ -1,8 +1,9 @@
 import type { Season } from './types';
+import { nara } from './nara';
 import { uji } from './uji';
 import { yunoki } from './yunoki';
 
-export const seasons: Season[] = [yunoki, uji];
+export const seasons: Season[] = [yunoki, uji, nara];
 
 export function findSeason(id: string) {
   return seasons.find((s) => s.id === id);

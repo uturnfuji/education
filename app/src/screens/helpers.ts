@@ -1,4 +1,5 @@
 import type { Chapter, Season } from '../content/types';
+import { futuresOf, isHistorical } from '../content/futures';
 import type { Progress } from '../state/progress';
 
 /** いま遊ぶべき章：最初の未読の章。すべて読み終えていれば最後の章 */
@@ -46,4 +47,21 @@ export function featuredSeason(progress: Progress, list: Season[]): Season {
 
 export function seasonSpan(season: Season) {
   return `${season.chapters[0].year} → ${season.chapters[season.chapters.length - 1].year}`;
+}
+
+/** 史実クイズの成績：史実で選ばれた道がある決断のうち、史実と同じ道を選んだ数 */
+export function quizScore(progress: Progress, chapters: Chapter[]): { hit: number; total: number } {
+  let hit = 0;
+  let total = 0;
+  for (const c of chapters) {
+    for (const s of c.steps) {
+      if (s.kind !== 'decision') continue;
+      const f = futuresOf(s.decision.id);
+      const picked = progress.decisions[s.decision.id];
+      if (!f || f.mode !== 'history' || !picked) continue;
+      total += 1;
+      if (isHistorical(f, picked)) hit += 1;
+    }
+  }
+  return { hit, total };
 }

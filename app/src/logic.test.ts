@@ -156,4 +156,12 @@ describe('content', () => {
     for (const c of uji.chapters) p = actions.completeChapter(p, c.id, new Date());
     expect(featuredSeason(p, seasons).id).toBe('yunoki');
   });
+
+  it('史実クイズ（史実で選ばれた道がある決断）には、答えを書かないヒントがある', () => {
+    for (const [id, f] of Object.entries(futures)) {
+      if (f.mode !== 'history') continue;
+      expect(f.hint, id).toBeTruthy();
+      expect(f.hint!.length, id).toBeGreaterThan(8);
+    }
+  });
 });

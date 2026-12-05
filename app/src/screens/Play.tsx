@@ -8,7 +8,7 @@ import { futuresOf, isHistorical, verdictOf } from '../content/futures';
 import { findChapter } from '../content/seasons';
 import { track } from '../lib/analytics';
 import { useProgress } from '../state/ProgressProvider';
-import { isUnlocked, ledgerLines } from './helpers';
+import { isUnlocked, ledgerLines, quizScore } from './helpers';
 
 const KANJI_NUM = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
 
@@ -176,6 +176,13 @@ function SceneView({ scene, onNext }: { scene: Scene; onNext: () => void }) {
 function DecisionView({ decision, onDecide }: { decision: Decision; onDecide: () => void }) {
   const { progress, act } = useProgress();
   const [picked, setPicked] = useState<string | null>(progress.decisions[decision.id] ?? null);
+  const [hintOpen, setHintOpen] = useState(false);
+  const f = futuresOf(decision.id);
+  const isQuiz = f?.mode === 'history';
+  const openHint = () => {
+    setHintOpen(true);
+    track('hint_viewed', { decision: decision.id });
+  };
   const confirm = () => {
     if (!picked) return;
     act.decide(decision.id, picked);
@@ -192,6 +199,15 @@ function DecisionView({ decision, onDecide }: { decision: Decision; onDecide: ()
           <h1 className="t-title2">{decision.prompt}</h1>
           <p className="t-callout c-2">{decision.context}</p>
         </div>
+        {isQuiz && (
+          <div className="quiz-box">
+            <p className="t-footnote" style={{ fontWeight: 600 }}>史実クイズ</p>
+            <p className="t-footnote c-2">実際の歴史では、どれが選ばれた？　当てにいっても、自分の考えで選んでもOK。</p>
+            {f?.hint && (hintOpen
+              ? <p className="t-footnote quiz-box__hint" aria-live="polite">ヒント：{f.hint}</p>
+              : <button className="btn btn--plain quiz-box__btn" onClick={openHint}>ヒントを見る</button>)}
+          </div>
+        )}
         <fieldset style={{ border: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
           <legend className="visually-hidden">選択肢</legend>
           {decision.options.map((o) => (
@@ -247,8 +263,8 @@ function ResultView({ decision, onNext }: { decision: Decision; onNext: () => vo
 
 /* 決断のその後：史実どおりなら史実の未来を、ちがう選択なら「もしも」の未来をシミュレーションして解説する */
 const VERDICT = {
-  same: { label: '史実と同じ選択', lead: 'あなたの選択は、実際の歴史と同じ道でした。' },
-  different: { label: '史実とはちがう選択', lead: 'あなたの選択は、実際の歴史とはちがう道でした。' },
+  same: { label: '的中！ 史実と同じ選択', lead: 'あなたの選択は、実際の歴史と同じ道でした。' },
+  different: { label: 'はずれ ・ 史実とはちがう選択', lead: 'あなたの選択は、実際の歴史とはちがう道でした。' },
   unknown: { label: '記録に残っていない選択', lead: '' },
   future: { label: 'まだ答えの出ていない選択', lead: '' },
 } as const;
@@ -456,6 +472,7 @@ function ChapterEnd({ season, chapter, index }: { season: Season; chapter: Chapt
   const lines = ledgerLines(progress, chapter);
   const isLast = !next;
   const allLines = isLast ? season.chapters.flatMap((c) => ledgerLines(progress, c)) : lines;
+  const score = quizScore(progress, isLast ? season.chapters : [chapter]);
 
   return (
     <div className="screen screen--full">
@@ -467,6 +484,13 @@ function ChapterEnd({ season, chapter, index }: { season: Season; chapter: Chapt
           <p className="t-caption c-3 spaced">{chapter.year}　{chapter.era}</p>
           <h1 className="t-title1">第{chapter.number}章　おわり</h1>
         </div>
+
+        {score.total > 0 && (
+          <div className="quiz-score" aria-label={`史実クイズ ${score.total}問中${score.hit}問的中`}>
+            <span className="t-footnote c-2">{isLast ? 'このシーズンの史実クイズ' : 'この章の史実クイズ'}</span>
+            <span className="t-headline">的中 {score.hit} / {score.total}</span>
+          </div>
+        )}
 
         <section className="card" style={{ padding: '16px 16px 20px', display: 'flex', flexDirection: 'column', gap: 14 }}>
           <Visual spec={season.heirloom.visual} radius={10} />

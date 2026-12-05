@@ -284,3 +284,25 @@ select.input { appearance: none; -webkit-appearance: none; }
 .verdict--same .verdict__label { color: var(--accent); }
 .verdict--different { border-style: dashed; border-color: var(--label-2); }
 .verdict--unknown, .verdict--future { border-style: dashed; }
+
+/* 史実クイズ */
+.quiz-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px dashed var(--line);
+}
+.quiz-box__btn { align-self: flex-start; padding: 0; min-height: 44px; }
+.quiz-box__hint { color: var(--label); line-height: 1.7; }
+.quiz-score {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--surface);
+}

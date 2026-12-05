@@ -14,7 +14,8 @@ export type EventName =
   | 'quiz_completed'
   | 'diagnosis_shared'
   | 'modern_answer_submitted'
-  | 'alternative_viewed';
+  | 'alternative_viewed'
+  | 'hint_viewed';
 
 export interface TrackedEvent {
   name: EventName;
