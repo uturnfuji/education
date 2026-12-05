@@ -11,3 +11,7 @@
 | [docs/design-guidelines.md](docs/design-guidelines.md) | デザインガイドライン（Apple HIG準拠、日本らしい余白とシンプルさ） |
 | [docs/mvp-spec.md](docs/mvp-spec.md) | Web版MVPの仕様と物語のひな型 |
 | [docs/user-interview-students.md](docs/user-interview-students.md) | 中高生ヒアリング・アンケート項目 |
+
+## 画面デザイン
+
+MVPの画面デザイン（8画面、タップで画面遷移を試せます）：https://claude.ai/artifact/MHqG1nGZ3nuJ8tMEW24vKo
