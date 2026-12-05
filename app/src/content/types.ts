@@ -49,6 +49,13 @@ export interface Decision {
 
 export type SourceLabel = '史実' | '創作' | '伝承';
 
+/** 決断のその後（シミュレーション）の一段。「もしも」は物語の中の想像、「史実」「伝承」は実際の歴史とのつながり */
+export interface RippleStep {
+  when: string;
+  kind: 'もしも' | '史実' | '伝承';
+  text: string;
+}
+
 export type Paragraph = string | { text: string; term: string; before: string; after: string };
 
 export interface Scene {

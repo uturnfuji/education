@@ -265,3 +265,15 @@ select.input { appearance: none; -webkit-appearance: none; }
   color: var(--label-2); cursor: pointer;
 }
 .segmented button[aria-pressed='true'] { background: var(--surface); color: var(--label); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+
+/* 決断のその後（シミュレーション） */
+.ripple { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.ripple__step { position: relative; display: grid; grid-template-columns: 20px 1fr; gap: 10px; padding-bottom: 18px; }
+.ripple__step:last-child { padding-bottom: 0; }
+.ripple__step::before { content: ''; position: absolute; left: 9px; top: 14px; bottom: 0; width: 2px; background: var(--line); }
+.ripple__step:last-child::before { display: none; }
+.ripple__mark { width: 12px; height: 12px; margin: 4px 0 0 4px; border-radius: 50%; border: 2px solid var(--accent); background: var(--surface); box-sizing: border-box; }
+.ripple__step--history .ripple__mark { background: var(--accent); }
+.paths { display: flex; flex-direction: column; gap: 8px; }
+.paths__btn { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 44px; padding: 10px 14px; border-radius: 12px; border: 1.5px solid var(--line); background: transparent; color: var(--label); font: inherit; font-size: 0.941rem; text-align: left; cursor: pointer; }
+.paths__btn[aria-pressed='true'] { border-color: var(--accent); background: var(--bg); }

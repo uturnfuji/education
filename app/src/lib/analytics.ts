@@ -13,7 +13,8 @@ export type EventName =
   | 'wishlist_added'
   | 'quiz_completed'
   | 'diagnosis_shared'
-  | 'modern_answer_submitted';
+  | 'modern_answer_submitted'
+  | 'alternative_viewed';
 
 export interface TrackedEvent {
   name: EventName;

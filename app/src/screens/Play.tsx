@@ -4,6 +4,7 @@ import { Dots, EraIndicator, FactLabel, Icon, ProgressBar, Sheet, Visual } from 
 import { cardTypeLabel, findCard } from '../content/cards';
 import { glossary } from '../content/glossary';
 import type { Chapter, Decision, FreeAnswerStep, Paragraph, PuzzleStep, Scene, Season } from '../content/types';
+import { rippleOf } from '../content/ripples';
 import { findChapter } from '../content/seasons';
 import { track } from '../lib/analytics';
 import { useProgress } from '../state/ProgressProvider';
@@ -216,6 +217,8 @@ function ResultView({ decision, onNext }: { decision: Decision; onNext: () => vo
       <div style={{ padding: '16px 24px 0', display: 'flex', flexDirection: 'column', gap: 24 }}>
         <p className="t-body fade-in" style={{ padding: '0 8px' }}>{mine.consequence}</p>
 
+        <RippleView decision={decision} mineId={mine.id} />
+
         <section className="fade-in fade-in--late" style={{ display: 'flex', flexDirection: 'column', gap: 14, padding: '0 8px' }} aria-label="全国のみんなの選択">
           <p className="t-caption c-3" style={{ letterSpacing: '0.12em' }}>全国のみんなは　［数値は表示例］</p>
           {decision.options.map((o) => (
@@ -248,6 +251,54 @@ function ResultView({ decision, onNext }: { decision: Decision; onNext: () => vo
       </div>
       <Bottom><button className="btn btn--primary" onClick={onNext}>次へ</button></Bottom>
     </>
+  );
+}
+
+/* 決断のその後：選んだ道と、選ばなかった道の未来をシミュレーションでくらべる */
+function RippleView({ decision, mineId }: { decision: Decision; mineId: string }) {
+  const [viewId, setViewId] = useState(mineId);
+  const viewing = decision.options.find((o) => o.id === viewId) ?? decision.options[0];
+  const steps = rippleOf(decision.id, viewing.id);
+  const isMine = viewing.id === mineId;
+  if (steps.length === 0) return null;
+
+  const show = (id: string) => {
+    if (id !== mineId && id !== viewId) track('alternative_viewed', { decision: decision.id, option: id });
+    setViewId(id);
+  };
+
+  return (
+    <section className="card fade-in fade-in--late" style={{ padding: '20px 20px 18px', display: 'flex', flexDirection: 'column', gap: 16 }} aria-label="決断のその後">
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+        <p className="t-caption c-accent spaced" style={{ fontWeight: 600 }}>{isMine ? 'あなたの決断の、その後' : 'もし、ちがう道を選んでいたら'}</p>
+        <p className="t-headline">{isMine ? `「${viewing.label}」から広がる未来` : `「${viewing.label}」を選んだ未来`}</p>
+      </div>
+
+      <ol className="ripple" key={viewing.id} aria-live="polite">
+        {steps.map((s, i) => (
+          <li key={i} className={`ripple__step fade-in ${s.kind === 'もしも' ? '' : 'ripple__step--history'}`} style={{ animationDelay: `${0.15 + i * 0.45}s` }}>
+            <span className="ripple__mark" aria-hidden="true" />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <span style={{ alignSelf: 'flex-start' }}><FactLabel type={s.kind} text={s.when} /></span>
+              <p className="t-callout">{s.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <p className="t-caption c-3">道をくらべる</p>
+        <div className="paths" role="group" aria-label="道をくらべる">
+          {decision.options.map((o) => (
+            <button key={o.id} className="paths__btn" aria-pressed={o.id === viewing.id} onClick={() => show(o.id)}>
+              <span className="t-caption c-3">{o.id === mineId ? 'あなたの道' : 'もしも'}</span>
+              <span>{o.label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      <p className="t-footnote c-3">「もしも」は物語の中のシミュレーションです。変わるのは主人公と周りの人々の運命だけで、実際の歴史は「史実」の印の文と、下の「史実では」で確かめられます。</p>
+    </section>
   );
 }
 

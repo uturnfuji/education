@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom';
 import { Dots, NavBar, PrimaryLink, Visual } from '../components/ui';
+import { rippleOf } from '../content/ripples';
 import { seasons } from '../content/seasons';
 import { useProgress } from '../state/ProgressProvider';
 import { currentChapter, isUnlocked } from './helpers';
@@ -9,6 +10,16 @@ export default function SeasonScreen() {
   const { progress } = useProgress();
   const season = seasons.find((s) => s.id === seasonId) ?? seasons[0];
   const { chapter, allDone } = currentChapter(progress, season);
+  const futures = season.chapters.flatMap((c) =>
+    c.steps.flatMap((s) => {
+      if (s.kind !== 'decision') return [];
+      const chosen = s.decision.options.find((o) => o.id === progress.decisions[s.decision.id]);
+      if (!chosen) return [];
+      const sims = rippleOf(s.decision.id, chosen.id).filter((r) => r.kind === 'もしも');
+      const last = sims[sims.length - 1];
+      return last ? [{ id: s.decision.id, year: c.year, who: c.protagonist.name, label: chosen.label, future: last }] : [];
+    }),
+  );
   const clues = season.chapters.filter((c) => progress.chapters[c.id]?.completed).length;
 
   return (
@@ -69,6 +80,24 @@ export default function SeasonScreen() {
         </ol>
 
         {allDone && <p className="t-callout c-2">{season.mystery.solution}</p>}
+
+        {futures.length > 0 && (
+          <section className="section" aria-label="あなたが動かした未来">
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '0 4px' }}>
+              <h2 className="t-title3">あなたが動かした未来</h2>
+              <p className="t-footnote c-3">あなたの決断から広がった「もしも」の未来（物語の中のシミュレーション）</p>
+            </div>
+            <ol className="card" style={{ listStyle: 'none', margin: 0, padding: '8px 20px' }}>
+              {futures.map((f, i) => (
+                <li key={f.id} style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '12px 0', borderTop: i > 0 ? '1px solid var(--line)' : undefined }}>
+                  <p className="t-caption c-3">{f.year}　{f.who}の決断</p>
+                  <p className="t-callout" style={{ fontWeight: 600 }}>{f.label}</p>
+                  <p className="t-footnote c-2">→ {f.future.when}　{f.future.text}</p>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
 
         <div style={{ marginTop: 'auto' }}>
           <PrimaryLink to={`/play/${season.id}/${chapter.id}`}>{allDone ? '最終章をもう一度読む' : 'つづきから'}</PrimaryLink>

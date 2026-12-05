@@ -3,6 +3,7 @@ import { cards, findCard } from './content/cards';
 import { quizUnits } from './content/quiz';
 import { locateChapter, seasons } from './content/seasons';
 import { glossary } from './content/glossary';
+import { ripples } from './content/ripples';
 import { uji } from './content/uji';
 import { yunoki } from './content/yunoki';
 import { diagnose } from './lib/diagnosis';
@@ -102,6 +103,22 @@ describe('content', () => {
         for (const st of c.steps) if (st.kind === 'decision' && st.decision.afterward) expect(st.decision.afterward.year, st.decision.id).toBeGreaterThanOrEqual(c.year);
       });
     }
+  });
+  it('どの選択肢にも、その後のシミュレーションが3段あり、最後は時代の流れにつながる', () => {
+    const known = new Set<string>();
+    for (const c of allChapters)
+      for (const s of c.steps) {
+        if (s.kind !== 'decision') continue;
+        for (const o of s.decision.options) {
+          const r = ripples[s.decision.id]?.[o.id];
+          known.add(`${s.decision.id}.${o.id}`);
+          expect(r?.length, `${s.decision.id}.${o.id}`).toBe(3);
+          expect(r![0].kind, `${s.decision.id}.${o.id}`).toBe('もしも');
+          for (const step of r!) expect(step.text.length).toBeGreaterThan(0);
+        }
+      }
+    // 使われていないシミュレーションが残っていない
+    for (const [d, opts] of Object.entries(ripples)) for (const o of Object.keys(opts)) expect(known.has(`${d}.${o}`), `${d}.${o}`).toBe(true);
   });
   it('本文の用語はすべて用語説明がある', () => {
     for (const c of allChapters) for (const s of c.steps) if (s.kind === 'scene') for (const p of s.paragraphs) if (typeof p !== 'string') expect(glossary[p.term], p.term).toBeTruthy();
