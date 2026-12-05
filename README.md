@@ -15,3 +15,26 @@
 ## 画面デザイン
 
 MVPの画面デザイン（11画面、タップで画面遷移を試せます）：https://claude.ai/artifact/MHqG1nGZ3nuJ8tMEW24vKo
+
+## アプリ（Web版MVP）
+
+`app/` にあります。Node.js 20 以上が必要です。
+
+```bash
+cd app
+npm install
+npm run dev      # 開発用サーバー（http://localhost:5173）
+npm test         # ロジックと物語データのテスト
+npm run build    # 公開用のファイルを app/dist に作る
+```
+
+`app/dist` は静的ファイルだけなので、どのWebサーバーにも置けます。
+
+| 場所 | 内容 |
+|---|---|
+| `app/src/content/` | 物語（柚木宿の3章）、図鑑カード、クイズ、用語説明。地域を増やすときはここにデータを足す |
+| `app/src/screens/` | 画面（はじまり、物語、年表、章を遊ぶ、地図、図鑑、学ぶ、プロフィール） |
+| `app/src/components/ui.tsx` | タブバー・画像の枠・時代表示などの共通部品 |
+| `app/src/state/` | 進み具合の保存（端末の中） |
+| `app/src/lib/` | 計測イベント、判断タイプ診断、連続学習日数 |
+| `app/src/styles/base.css` | デザイントークン（生成り・墨・朱、ダークモード） |
