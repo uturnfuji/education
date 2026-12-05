@@ -18,6 +18,8 @@ MVPの画面デザイン（11画面、タップで画面遷移を試せます）
 
 ## アプリ（Web版MVP）
 
+試せるリンク（非公開・スマホのブラウザ推奨）：https://claude.ai/artifact/4yQXvDaNyKWJ6YQ2qNEwNd
+
 `app/` にあります。Node.js 20 以上が必要です。
 
 ```bash
