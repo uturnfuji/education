@@ -58,7 +58,9 @@ function TimelineStrip({ years, current, done }: { years: number[]; current: num
         <span key={y} style={{ display: 'contents' }}>
           {i > 0 && <span aria-hidden="true" style={{ flex: 1, height: 1, background: 'var(--line)' }} />}
           <span aria-hidden="true" className={`dot ${i === current || done[i] ? 'dot--on' : ''}`} />
-          <span aria-hidden="true" className="t-caption" style={{ color: i === current ? 'var(--accent)' : 'var(--label-3)', fontWeight: i === current ? 600 : 400 }}>{y}</span>
+          {(years.length <= 5 || i === 0 || i === current || i === years.length - 1) && (
+            <span aria-hidden="true" className="t-caption" style={{ color: i === current ? 'var(--accent)' : 'var(--label-3)', fontWeight: i === current ? 600 : 400 }}>{y}</span>
+          )}
         </span>
       ))}
     </div>
