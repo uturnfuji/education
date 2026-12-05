@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ListRow, NavBar, Visual } from '../components/ui';
+import { ListRow, NavBar, Sheet, Visual } from '../components/ui';
 import { seasons } from '../content/yunoki';
 import { clearEvents, readEvents, track } from '../lib/analytics';
 import { diagnose } from '../lib/diagnosis';
@@ -11,6 +11,8 @@ export default function Profile() {
   const { progress, reset } = useProgress();
   const navigate = useNavigate();
   const [message, setMessage] = useState('');
+  const [confirmReset, setConfirmReset] = useState(false);
+  const [exportMsg, setExportMsg] = useState('');
   const scores = allDecisionScores(progress, seasons[0]);
   const type = scores.length >= 2 ? diagnose(scores) : null;
 
@@ -19,19 +21,21 @@ export default function Profile() {
     const text = `わたしの判断タイプは「${type.name}」。近い歴史上の人物は${type.figure.name}。 #ときのふるさと`;
     track('diagnosis_shared', { type: type.id });
     try {
-      if (navigator.share) {
-        await navigator.share({ text });
-      } else {
+      if (!navigator.share) throw new Error('no share');
+      await navigator.share({ text });
+    } catch (e) {
+      if ((e as Error).name === 'AbortError') return; // 共有をやめた
+      try {
         await navigator.clipboard.writeText(text);
-        setMessage('共有する文をコピーしました');
+        setMessage('共有する文をコピーしました。SNSに貼りつけてください。');
+      } catch {
+        setMessage(text);
       }
-    } catch {
-      /* 共有をやめた場合は何もしない */
     }
   };
 
-  /** 小規模テスト用：計測データと進み具合（ニックネームを除く）を書き出す */
-  const exportData = () => {
+  /** 小規模テスト用：計測データと進み具合（ニックネームを除く）を書き出す。ダウンロードできない環境ではコピーする */
+  const exportData = async () => {
     const { profile, freeAnswers, ...rest } = progress;
     const data = {
       exportedAt: new Date().toISOString(),
@@ -40,16 +44,23 @@ export default function Profile() {
       freeAnswers,
       events: readEvents(),
     };
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `tokinofurusato-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(a.href);
+    const json = JSON.stringify(data, null, 2);
+    try {
+      await navigator.clipboard.writeText(json);
+      setExportMsg('計測データをコピーしました。テストの担当者に送ってください。');
+    } catch {
+      const blob = new Blob([json], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'tokinofurusato-data.json';
+      a.click();
+      URL.revokeObjectURL(a.href);
+      setExportMsg('計測データをファイルとして保存しました。');
+    }
   };
 
   const doReset = () => {
-    if (!window.confirm('進み具合と集めたカードをすべて消します。よろしいですか？')) return;
+    setConfirmReset(false);
     reset();
     clearEvents();
     navigate('/welcome', { replace: true });
@@ -88,10 +99,21 @@ export default function Profile() {
           <div className="list">
             <ListRow title="利用規約" subtitle="準備中" muted />
             <ListRow title="プライバシーポリシー" subtitle="準備中" muted />
-            <ListRow title="計測データを書き出す" subtitle="小規模テストの回収用" onClick={exportData} />
-            <ListRow title="はじめからやり直す" subtitle="進み具合とカードを消します" onClick={doReset} />
+            <ListRow title="計測データをコピーする" subtitle="小規模テストの回収用" onClick={exportData} />
+            <ListRow title="はじめからやり直す" subtitle="進み具合とカードを消します" onClick={() => setConfirmReset(true)} />
           </div>
+          {exportMsg && <p className="t-footnote c-3" role="status" style={{ padding: '0 4px' }}>{exportMsg}</p>}
         </section>
+        {confirmReset && (
+          <Sheet label="はじめからやり直す" onClose={() => setConfirmReset(false)}>
+            <h2 className="t-title3" style={{ marginTop: 8 }}>はじめからやり直しますか？</h2>
+            <p className="t-callout c-2" style={{ textAlign: 'center' }}>進み具合と集めたカードは、すべて消えます。元には戻せません。</p>
+            <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <button className="btn btn--primary" onClick={doReset}>消してやり直す</button>
+              <button className="btn btn--plain" onClick={() => setConfirmReset(false)}>キャンセル</button>
+            </div>
+          </Sheet>
+        )}
       </main>
     </>
   );
