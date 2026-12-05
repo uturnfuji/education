@@ -20,6 +20,14 @@ export const yunoki: Season = {
     total: 3,
     solution: '糸の碑は、天保の飢饉の冬にお糸の決断で救われた村の人々が、感謝をこめて建てたものだった。',
   },
+  tagline: '宿場町 ・ 三代、190年の物語（架空の町）',
+  heirloom: {
+    name: '宿帳',
+    visual: { kind: '史料', ratio: '3 / 1', label: '宿帳の一ページ', alt: '史料風イラスト：旅籠の宿帳に書き足された一行' },
+    passLine: '宿帳に書き足された一行　—　次の代へ受け継がれる',
+    finalLine: '宿帳に残った、三代の一行',
+  },
+  mapPin: { left: '62%', top: '52%' },
   chapters: [
     {
       id: 'ch1',
@@ -352,10 +360,3 @@ export const yunoki: Season = {
   ],
 };
 
-export const seasons: Season[] = [yunoki];
-
-export function findChapter(seasonId: string, chapterId: string) {
-  const season = seasons.find((s) => s.id === seasonId);
-  const chapter = season?.chapters.find((c) => c.id === chapterId);
-  return { season, chapter };
-}

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ListRow, NavBar, Sheet, Visual } from '../components/ui';
-import { seasons } from '../content/yunoki';
+import { seasons } from '../content/seasons';
 import { clearEvents, readEvents, track } from '../lib/analytics';
 import { diagnose } from '../lib/diagnosis';
 import { useProgress } from '../state/ProgressProvider';
@@ -13,7 +13,7 @@ export default function Profile() {
   const [message, setMessage] = useState('');
   const [confirmReset, setConfirmReset] = useState(false);
   const [exportMsg, setExportMsg] = useState('');
-  const scores = allDecisionScores(progress, seasons[0]);
+  const scores = allDecisionScores(progress, seasons);
   const type = scores.length >= 2 ? diagnose(scores) : null;
 
   const share = async () => {

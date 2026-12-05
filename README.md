@@ -11,6 +11,7 @@
 | [docs/design-guidelines.md](docs/design-guidelines.md) | デザインガイドライン（Apple HIG準拠、日本らしい余白とシンプルさ） |
 | [docs/mvp-spec.md](docs/mvp-spec.md) | Web版MVPの仕様と物語のひな型 |
 | [docs/user-interview-students.md](docs/user-interview-students.md) | 中高生ヒアリング・アンケート項目 |
+| [docs/season-uji.md](docs/season-uji.md) | シーズン「宇治 —— 水と茶の815年」の構成と、史実・伝承・創作の区別、監修で確かめる点 |
 
 ## 画面デザイン
 
@@ -34,7 +35,7 @@ npm run build    # 公開用のファイルを app/dist に作る
 
 | 場所 | 内容 |
 |---|---|
-| `app/src/content/` | 物語（柚木宿の3章）、図鑑カード、クイズ、用語説明。地域を増やすときはここにデータを足す |
+| `app/src/content/` | 物語（柚木宿の3章、宇治の5章）、図鑑カード、クイズ、用語説明。地域を増やすときはここにデータを足す |
 | `app/src/screens/` | 画面（はじまり、物語、年表、章を遊ぶ、地図、図鑑、学ぶ、プロフィール） |
 | `app/src/components/ui.tsx` | タブバー・画像の枠・時代表示などの共通部品 |
 | `app/src/state/` | 進み具合の保存（端末の中） |

@@ -196,6 +196,7 @@ ol, ul { margin: 0; padding: 0; list-style: none; }
 /* 史実・創作のラベル（色ではなく線の種類でも区別） */
 .fact-label { display: inline-flex; font-size: 0.706rem; padding: 3px 10px; border-radius: 6px; border: 1px solid var(--label); }
 .fact-label--fiction { border-style: dashed; border-color: var(--label-3); color: var(--label-3); }
+.fact-label--legend { border-style: dotted; border-width: 2px; border-color: var(--label-2); color: var(--label-2); }
 
 /* 進行バー */
 .progress { height: 3px; border-radius: 2px; background: var(--separator); overflow: hidden; }

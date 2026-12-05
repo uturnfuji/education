@@ -120,8 +120,9 @@ export function EraIndicator({ year, era, index, total }: { year: number; era: s
   );
 }
 
-export function FactLabel({ type, text }: { type: '史実' | '創作'; text: string }) {
-  return <span className={`fact-label ${type === '創作' ? 'fact-label--fiction' : ''}`}>{type}　{text}</span>;
+export function FactLabel({ type, text }: { type: '史実' | '創作' | '伝承'; text: string }) {
+  const cls = type === '創作' ? 'fact-label--fiction' : type === '伝承' ? 'fact-label--legend' : '';
+  return <span className={`fact-label ${cls}`}>{type}　{text}</span>;
 }
 
 export function Sheet({ label, onClose, children }: { label: string; onClose?: () => void; children: ReactNode }) {

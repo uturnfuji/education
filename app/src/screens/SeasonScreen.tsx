@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router-dom';
 import { Dots, NavBar, PrimaryLink, Visual } from '../components/ui';
-import { seasons } from '../content/yunoki';
+import { seasons } from '../content/seasons';
 import { useProgress } from '../state/ProgressProvider';
 import { currentChapter, isUnlocked } from './helpers';
 
@@ -10,7 +10,6 @@ export default function SeasonScreen() {
   const season = seasons.find((s) => s.id === seasonId) ?? seasons[0];
   const { chapter, allDone } = currentChapter(progress, season);
   const clues = season.chapters.filter((c) => progress.chapters[c.id]?.completed).length;
-  const span = season.chapters[season.chapters.length - 1].year - season.chapters[0].year;
 
   return (
     <>
@@ -19,7 +18,7 @@ export default function SeasonScreen() {
         <Visual spec={season.intro} />
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
           <h1 className="t-title1">{season.name}</h1>
-          <p className="t-footnote c-3">{season.template} ・ 三代、{span}年の物語{season.fictional ? '（架空の町）' : ''}</p>
+          <p className="t-footnote c-3">{season.tagline}</p>
           <p className="t-footnote c-3" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             {season.mystery.name}　<Dots total={season.mystery.total} on={clues} small /> 手がかり {clues} / {season.mystery.total}
           </p>

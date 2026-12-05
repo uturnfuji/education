@@ -4,7 +4,7 @@ import { FactLabel, ListRow, NavBar, PrimaryLink, Visual } from '../components/u
 import { cardTypeLabel, cards, findCard } from '../content/cards';
 import { findUnit, quizUnits } from '../content/quiz';
 import type { CardType } from '../content/types';
-import { seasons } from '../content/yunoki';
+import { locateChapter, seasons } from '../content/seasons';
 import { track } from '../lib/analytics';
 import { useProgress } from '../state/ProgressProvider';
 
@@ -20,16 +20,21 @@ function LargeHeader({ caption, title }: { caption: string; title: string }) {
 }
 
 function chapterOf(chapterId?: string) {
-  const s = seasons[0];
-  const c = s.chapters.find((x) => x.id === chapterId);
-  return c ? `${s.name} ・ ${c.year} 第${c.number}章で登場` : s.name;
+  const found = locateChapter(chapterId);
+  return found ? `${found.season.name} ・ ${found.chapter.year} 第${found.chapter.number}章で登場` : '';
+}
+
+function unlockText(chapterId: string) {
+  const found = locateChapter(chapterId);
+  return found ? `${found.season.name} 第${found.chapter.number}章を読むと解放` : '物語を読むと解放';
 }
 
 /* 地図 */
 export function MapScreen() {
   const { progress } = useProgress();
   const [view, setView] = useState<'old' | 'now'>('now');
-  const played = seasons.filter((s) => s.chapters.some((c) => progress.chapters[c.id])).length;
+  const playedSeasons = seasons.filter((s) => s.chapters.some((c) => progress.chapters[c.id]));
+  const played = new Set(playedSeasons.filter((s) => !s.fictional).map((s) => s.prefecture)).size + playedSeasons.filter((s) => s.fictional).length;
   const wish = progress.wishlist.map(findCard).filter((c) => !!c);
 
   return (
@@ -49,12 +54,12 @@ export function MapScreen() {
           <button aria-pressed={view === 'old'} onClick={() => setView('old')} style={{ padding: '0 12px' }}>むかし</button>
           <button aria-pressed={view === 'now'} onClick={() => setView('now')} style={{ padding: '0 12px' }}>いま</button>
         </div>
-        {played > 0 && (
-          <Link to={`/season/${seasons[0].id}`} style={{ position: 'absolute', left: '58%', top: '60%', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, minWidth: 44, minHeight: 44 }} aria-label={`${seasons[0].name}（遊んだ地域）`}>
+        {playedSeasons.map((s) => (
+          <Link key={s.id} to={`/season/${s.id}`} style={{ position: 'absolute', left: s.mapPin.left, top: s.mapPin.top, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, minWidth: 44, minHeight: 44 }} aria-label={`${s.name}（遊んだ地域）`}>
             <span style={{ width: 14, height: 14, borderRadius: 7, background: 'var(--accent)', border: '3px solid var(--surface)', boxShadow: '0 0 0 1px var(--accent)' }} />
-            <span className="t-caption c-accent" style={{ fontWeight: 600 }}>{seasons[0].name}</span>
+            <span className="t-caption c-accent" style={{ fontWeight: 600 }}>{s.name}</span>
           </Link>
-        )}
+        ))}
       </div>
 
       <section className="section">
@@ -130,7 +135,7 @@ export function CardDetail() {
           <p className="t-caption c-3">{cardTypeLabel[card.type]}　No.{card.no}</p>
           <h1 className="t-title1">{card.name}</h1>
           <p className="t-footnote c-3">{card.kana}</p>
-          <span style={{ alignSelf: 'flex-start' }}><FactLabel type={card.label} text={card.label === '創作' ? '物語の中の存在' : '歴史の用語・事実'} /></span>
+          <span style={{ alignSelf: 'flex-start' }}><FactLabel type={card.label} text={card.label === '創作' ? '物語の中の存在' : card.label === '伝承' ? '言い伝え（確かな記録は無い）' : '歴史の用語・事実'} /></span>
           <p className="t-body">{card.description}</p>
           <p className="t-footnote c-3">{chapterOf(card.chapter)}</p>
         </div>
@@ -177,10 +182,10 @@ export function Learn() {
       <section className="section">
         <h2 className="t-title3 section__title">単元</h2>
         <div className="list">
-          {quizUnits.map((u, i) => {
+          {quizUnits.map((u) => {
             const open = progress.chapters[u.unlockChapter]?.completed;
             const rec = progress.quiz[u.id];
-            const sub = open ? (rec ? `${u.era} ・ 前回 ${rec.total}問中${rec.correct}問正解` : `${u.era} ・ まだ解いていない`) : `${u.era} ・ 第${i + 1}章を読むと解放`;
+            const sub = open ? (rec ? `${u.era} ・ 前回 ${rec.total}問中${rec.correct}問正解` : `${u.era} ・ まだ解いていない`) : `${u.era} ・ ${unlockText(u.unlockChapter)}`;
             return open ? <ListRow key={u.id} to={`/learn/${u.id}`} title={u.title} subtitle={sub} /> : <ListRow key={u.id} title={u.title} subtitle={sub} muted />;
           })}
         </div>

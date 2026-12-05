@@ -13,7 +13,7 @@ export function isUnlocked(progress: Progress, season: Season, index: number) {
   return index === 0 || !!progress.chapters[season.chapters[index - 1].id]?.completed;
 }
 
-/** その章の決断のうち、宿帳に書き足される一文 */
+/** その章の決断のうち、受け継がれる記録（宿帳など）に書き足される一文 */
 export function ledgerLines(progress: Progress, chapter: Chapter): string[] {
   const lines: string[] = [];
   for (const s of chapter.steps) {
@@ -24,9 +24,9 @@ export function ledgerLines(progress: Progress, chapter: Chapter): string[] {
   return lines;
 }
 
-export function allDecisionScores(progress: Progress, season: Season) {
+export function allDecisionScores(progress: Progress, list: Season[]) {
   const scores = [];
-  for (const c of season.chapters) {
+  for (const c of list.flatMap((s) => s.chapters)) {
     for (const s of c.steps) {
       if (s.kind !== 'decision') continue;
       const chosen = s.decision.options.find((o) => o.id === progress.decisions[s.decision.id]);
@@ -34,4 +34,16 @@ export function allDecisionScores(progress: Progress, season: Season) {
     }
   }
   return scores;
+}
+
+/** ホームで「つづきから」に出すシーズン：最後に遊んだシーズン。読み終えていれば、まだ読み終えていない次のシーズン */
+export function featuredSeason(progress: Progress, list: Season[]): Season {
+  const done = (s: Season) => s.chapters.every((c) => progress.chapters[c.id]?.completed);
+  const last = list.find((s) => s.id === progress.last?.season);
+  if (last && !done(last)) return last;
+  return list.find((s) => !done(s)) ?? last ?? list[0];
+}
+
+export function seasonSpan(season: Season) {
+  return `${season.chapters[0].year} → ${season.chapters[season.chapters.length - 1].year}`;
 }

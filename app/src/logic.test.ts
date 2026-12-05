@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { cards, findCard } from './content/cards';
 import { quizUnits } from './content/quiz';
+import { locateChapter, seasons } from './content/seasons';
+import { glossary } from './content/glossary';
+import { uji } from './content/uji';
 import { yunoki } from './content/yunoki';
 import { diagnose } from './lib/diagnosis';
 import { currentStreak, touchStreak } from './lib/streak';
 import { actions, emptyProgress, load, save, STORAGE_KEY } from './state/progress';
-import { currentChapter, isUnlocked, ledgerLines } from './screens/helpers';
+import { currentChapter, featuredSeason, isUnlocked, ledgerLines } from './screens/helpers';
 
 describe('diagnose', () => {
   it('2軸の合計で4タイプに分ける', () => {
@@ -59,24 +62,63 @@ describe('progress', () => {
   });
 });
 
+const allChapters = seasons.flatMap((s) => s.chapters);
+
 describe('content', () => {
   it('章のカードはすべて図鑑に存在し、番号は重ならない', () => {
-    for (const c of yunoki.chapters) for (const id of c.rewardCards) expect(findCard(id), id).toBeTruthy();
+    for (const c of allChapters) for (const id of c.rewardCards) expect(findCard(id), id).toBeTruthy();
     expect(new Set(cards.map((c) => c.no)).size).toBe(cards.length);
     expect(new Set(cards.map((c) => c.id)).size).toBe(cards.length);
   });
-  it('すべてのカードがどこかの章で手に入る', () => {
-    const all = new Set(yunoki.chapters.flatMap((c) => c.rewardCards));
-    for (const c of cards) expect(all.has(c.id), c.id).toBe(true);
+  it('すべてのカードがどこかの章で手に入り、カードの章は手に入る章と一致する', () => {
+    for (const c of cards) {
+      const ch = allChapters.find((x) => x.rewardCards.includes(c.id));
+      expect(ch, c.id).toBeTruthy();
+      if (c.chapter) expect(ch!.id, c.id).toBe(c.chapter);
+    }
   });
-  it('各章に、どれを選んでも宿帳に一文が残る決断がちょうど1つある', () => {
-    for (const c of yunoki.chapters) {
+  it('章ID・決断ID・謎解きIDはすべてのシーズンで重ならない', () => {
+    const chapterIds = allChapters.map((c) => c.id);
+    expect(new Set(chapterIds).size).toBe(chapterIds.length);
+    const stepIds = allChapters.flatMap((c) => c.steps.flatMap((s) => (s.kind === 'decision' ? [s.decision.id] : s.kind === 'scene' ? [] : [s.id])));
+    expect(new Set(stepIds).size).toBe(stepIds.length);
+  });
+  it('各章に、どれを選んでも記録に一文が残る決断がちょうど1つある', () => {
+    for (const c of allChapters) {
       const withLedger = c.steps.filter((s) => s.kind === 'decision' && s.decision.options.every((o) => !!o.ledger));
       expect(withLedger.length, c.id).toBe(1);
     }
   });
-  it('選択割合の表示例は合計100%、クイズの正解は選択肢の範囲内', () => {
-    for (const c of yunoki.chapters) for (const s of c.steps) if (s.kind === 'decision') expect(s.decision.options.reduce((a, o) => a + o.sampleShare, 0)).toBe(100);
-    for (const u of quizUnits) for (const q of u.questions) expect(q.answer).toBeLessThan(q.choices.length);
+  it('年は章ごとに進み、手がかりの数は章の数と同じ', () => {
+    for (const s of seasons) {
+      expect(s.mystery.total, s.id).toBe(s.chapters.length);
+      s.chapters.forEach((c, i) => {
+        expect(c.number).toBe(i + 1);
+        const next = s.chapters[i + 1];
+        if (next) {
+          expect(next.year, c.id).toBeGreaterThan(c.year);
+          expect(c.next?.gapYears, c.id).toBe(next.year - c.year);
+        }
+        for (const st of c.steps) if (st.kind === 'decision' && st.decision.afterward) expect(st.decision.afterward.year, st.decision.id).toBeGreaterThanOrEqual(c.year);
+      });
+    }
+  });
+  it('本文の用語はすべて用語説明がある', () => {
+    for (const c of allChapters) for (const s of c.steps) if (s.kind === 'scene') for (const p of s.paragraphs) if (typeof p !== 'string') expect(glossary[p.term], p.term).toBeTruthy();
+  });
+  it('選択割合の表示例は合計100%、クイズの正解は選択肢の範囲内、解放する章が存在する', () => {
+    for (const c of allChapters) for (const s of c.steps) if (s.kind === 'decision') expect(s.decision.options.reduce((a, o) => a + o.sampleShare, 0), s.decision.id).toBe(100);
+    for (const u of quizUnits) {
+      expect(locateChapter(u.unlockChapter), u.id).toBeTruthy();
+      for (const q of u.questions) expect(q.answer).toBeLessThan(q.choices.length);
+    }
+  });
+  it('ホームのシーズン：最後に遊んだシーズン、読み終えたら次のシーズン', () => {
+    let p = emptyProgress();
+    expect(featuredSeason(p, seasons).id).toBe('yunoki');
+    p = { ...p, last: { season: 'uji', chapter: 'uji-1' } };
+    expect(featuredSeason(p, seasons).id).toBe('uji');
+    for (const c of uji.chapters) p = actions.completeChapter(p, c.id, new Date());
+    expect(featuredSeason(p, seasons).id).toBe('yunoki');
   });
 });

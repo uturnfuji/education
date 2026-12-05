@@ -1,13 +1,13 @@
 import { Link } from 'react-router-dom';
 import { Icon, ListRow, PrimaryLink, Visual } from '../components/ui';
-import { seasons } from '../content/yunoki';
+import { seasons } from '../content/seasons';
 import { currentStreak } from '../lib/streak';
 import { useProgress } from '../state/ProgressProvider';
-import { currentChapter } from './helpers';
+import { currentChapter, featuredSeason, seasonSpan } from './helpers';
 
 export default function Home() {
   const { progress } = useProgress();
-  const season = seasons[0];
+  const season = featuredSeason(progress, seasons);
   const { chapter, index, allDone } = currentChapter(progress, season);
   const streak = currentStreak(progress.streak, new Date());
   const started = (progress.chapters[chapter.id]?.step ?? 0) > 0;
@@ -41,7 +41,9 @@ export default function Home() {
       <section className="section">
         <h2 className="t-title3 section__title">シーズン</h2>
         <div className="list">
-          <ListRow to={`/season/${season.id}`} title={season.name} subtitle={`${season.template} ・ ${season.chapters[0].year} → ${season.chapters[season.chapters.length - 1].year}`} thumb={season.thumbnail} />
+          {seasons.map((s) => (
+            <ListRow key={s.id} to={`/season/${s.id}`} title={s.name} subtitle={`${s.template} ・ ${seasonSpan(s)}`} thumb={s.thumbnail} />
+          ))}
           <ListRow title="港町のシーズン" subtitle="準備中" muted thumb={{ kind: '写真', label: '港町', alt: '写真：港町（準備中）' }} />
         </div>
       </section>

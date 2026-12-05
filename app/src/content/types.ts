@@ -27,7 +27,7 @@ export interface DecisionOption {
   score: AxisScore;
   /** 選んだあとに主人公の物語として表示する一文 */
   consequence: string;
-  /** 宿帳に書き足す一文（章の最後の決断で使う） */
+  /** 受け継がれる記録（宿帳など）に書き足す一文。各章のどれか1つの決断で使う */
   ledger?: string;
   /** 全国の選択割合の仮の値（%）。集計サーバーができるまでの表示例 */
   sampleShare: number;
@@ -47,13 +47,15 @@ export interface Decision {
   afterward?: { year: number; text: string };
 }
 
+export type SourceLabel = '史実' | '創作' | '伝承';
+
 export type Paragraph = string | { text: string; term: string; before: string; after: string };
 
 export interface Scene {
   kind: 'scene';
   visual?: VisualSpec;
   paragraphs: Paragraph[];
-  labels?: { type: '史実' | '創作'; text: string }[];
+  labels?: { type: SourceLabel; text: string }[];
 }
 
 export interface DecisionStep {
@@ -111,6 +113,12 @@ export interface Season {
   intro: VisualSpec;
   thumbnail: VisualSpec;
   mystery: { name: string; total: number; solution: string };
+  /** シーズン紹介の一行（例：宿場町 ・ 三代、190年の物語） */
+  tagline: string;
+  /** 章をまたいで受け継がれる記録 */
+  heirloom: { name: string; visual: VisualSpec; passLine: string; finalLine: string };
+  /** 地図上の位置（%） */
+  mapPin: { left: string; top: string };
   chapters: Chapter[];
   prefecture: string;
 }
@@ -124,7 +132,7 @@ export interface CardDef {
   name: string;
   kana: string;
   description: string;
-  label: '史実' | '創作';
+  label: SourceLabel;
   visual: VisualSpec;
   /** 行きたい場所リストに登録できる */
   visitable?: boolean;

@@ -4,10 +4,12 @@ import { Dots, EraIndicator, FactLabel, Icon, ProgressBar, Sheet, Visual } from 
 import { cardTypeLabel, findCard } from '../content/cards';
 import { glossary } from '../content/glossary';
 import type { Chapter, Decision, FreeAnswerStep, Paragraph, PuzzleStep, Scene, Season } from '../content/types';
-import { findChapter } from '../content/yunoki';
+import { findChapter } from '../content/seasons';
 import { track } from '../lib/analytics';
 import { useProgress } from '../state/ProgressProvider';
 import { isUnlocked, ledgerLines } from './helpers';
+
+const KANJI_NUM = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
 
 type Phase = 'opening' | 'step' | 'result' | 'reward' | 'end';
 
@@ -365,7 +367,7 @@ function Reward({ chapter, onDone }: { chapter: Chapter; onDone: () => void }) {
   );
 }
 
-/* 章の終わり：宿帳 → 謎の手がかり → 次の章の予告 */
+/* 章の終わり：受け継がれる記録 → 謎の手がかり → 次の章の予告 */
 function ChapterEnd({ season, chapter, index }: { season: Season; chapter: Chapter; index: number }) {
   const { progress } = useProgress();
   const navigate = useNavigate();
@@ -386,18 +388,18 @@ function ChapterEnd({ season, chapter, index }: { season: Season; chapter: Chapt
         </div>
 
         <section className="card" style={{ padding: '16px 16px 20px', display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <Visual spec={{ kind: '史料', ratio: '3 / 1', label: '宿帳の一ページ', alt: '史料風イラスト：旅籠の宿帳に書き足された一行' }} radius={10} />
+          <Visual spec={season.heirloom.visual} radius={10} />
           <div style={{ padding: '0 4px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <p className="t-caption c-3">{isLast ? '宿帳に残った、三代の一行' : '宿帳に書き足された一行　—　次の代へ受け継がれる'}</p>
+            <p className="t-caption c-3">{isLast ? season.heirloom.finalLine : season.heirloom.passLine}</p>
             {allLines.map((l) => <p key={l} className="t-body" style={{ lineHeight: 1.8 }}>「{l}」</p>)}
           </div>
         </section>
 
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, padding: '0 4px' }}>
-          <p className="t-callout">{season.mystery.name}</p>
+        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '4px 12px', padding: '0 4px' }}>
+          <p className="t-callout" style={{ whiteSpace: 'nowrap' }}>{season.mystery.name}</p>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }} aria-label={`手がかり ${season.mystery.total}つ中${index + 1}つ`}>
             <Dots total={season.mystery.total} on={index + 1} />
-            <span className="t-footnote c-3">手がかり {index + 1} / {season.mystery.total}</span>
+            <span className="t-footnote c-3" style={{ whiteSpace: 'nowrap' }}>手がかり {index + 1} / {season.mystery.total}</span>
           </div>
         </div>
         <p className="t-callout c-2" style={{ padding: '0 4px' }}>{isLast ? season.mystery.solution : chapter.clue}</p>
@@ -412,7 +414,7 @@ function ChapterEnd({ season, chapter, index }: { season: Season; chapter: Chapt
           </section>
         ) : (
           <section className="card" style={{ padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <p className="t-headline">三つの時代で、あなたが選んだこと</p>
+            <p className="t-headline">{KANJI_NUM[season.chapters.length] ?? season.chapters.length}つの時代で、あなたが選んだこと</p>
             <p className="t-callout c-2">あなたの判断の傾向から、近い考え方をした歴史上の人物を紹介します。</p>
             <Link to="/profile" className="btn btn--plain" style={{ justifyContent: 'flex-start', padding: 0 }}>判断タイプを見る</Link>
           </section>
