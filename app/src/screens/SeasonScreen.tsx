@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router-dom';
-import { Dots, NavBar, PrimaryLink, Visual } from '../components/ui';
-import { rippleOf } from '../content/ripples';
+import { Dots, FactLabel, NavBar, PrimaryLink, Visual } from '../components/ui';
+import { futuresOf, verdictOf } from '../content/futures';
 import { seasons } from '../content/seasons';
 import { useProgress } from '../state/ProgressProvider';
 import { currentChapter, isUnlocked } from './helpers';
@@ -14,12 +14,13 @@ export default function SeasonScreen() {
     c.steps.flatMap((s) => {
       if (s.kind !== 'decision') return [];
       const chosen = s.decision.options.find((o) => o.id === progress.decisions[s.decision.id]);
-      if (!chosen) return [];
-      const sims = rippleOf(s.decision.id, chosen.id).filter((r) => r.kind === 'もしも');
-      const last = sims[sims.length - 1];
-      return last ? [{ id: s.decision.id, year: c.year, who: c.protagonist.name, label: chosen.label, future: last }] : [];
+      const f = futuresOf(s.decision.id);
+      if (!chosen || !f) return [];
+      return [{ id: s.decision.id, year: c.year, who: c.protagonist.name, label: chosen.label, verdict: verdictOf(f, chosen.id), headline: f.options[chosen.id].headline }];
     }),
   );
+  const judged = futures.filter((f) => f.verdict === 'same' || f.verdict === 'different');
+  const sameCount = judged.filter((f) => f.verdict === 'same').length;
   const clues = season.chapters.filter((c) => progress.chapters[c.id]?.completed).length;
 
   return (
@@ -82,17 +83,20 @@ export default function SeasonScreen() {
         {allDone && <p className="t-callout c-2">{season.mystery.solution}</p>}
 
         {futures.length > 0 && (
-          <section className="section" aria-label="あなたが動かした未来">
+          <section className="section" aria-label="あなたの選択と、その未来">
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '0 4px' }}>
-              <h2 className="t-title3">あなたが動かした未来</h2>
-              <p className="t-footnote c-3">あなたの決断から広がった「もしも」の未来（物語の中のシミュレーション）</p>
+              <h2 className="t-title3">あなたの選択と、その未来</h2>
+              {judged.length > 0 && <p className="t-footnote c-3">史実と同じ選択　{sameCount} / {judged.length}　・　史実とちがう選択は「もしも」の未来になりました</p>}
             </div>
             <ol className="card" style={{ listStyle: 'none', margin: 0, padding: '8px 20px' }}>
               {futures.map((f, i) => (
-                <li key={f.id} style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '12px 0', borderTop: i > 0 ? '1px solid var(--line)' : undefined }}>
-                  <p className="t-caption c-3">{f.year}　{f.who}の決断</p>
+                <li key={f.id} style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '12px 0', borderTop: i > 0 ? '1px solid var(--line)' : undefined }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                    <span className="t-caption c-3">{f.year}　{f.who}</span>
+                    <FactLabel type={f.verdict === 'same' ? '史実' : 'もしも'} text={f.verdict === 'same' ? 'と同じ' : f.verdict === 'different' ? '史実とちがう' : f.verdict === 'future' ? 'これから' : '記録なし'} />
+                  </div>
                   <p className="t-callout" style={{ fontWeight: 600 }}>{f.label}</p>
-                  <p className="t-footnote c-2">→ {f.future.when}　{f.future.text}</p>
+                  <p className="t-footnote c-2">→ {f.headline}</p>
                 </li>
               ))}
             </ol>

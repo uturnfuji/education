@@ -3,7 +3,7 @@ import { cards, findCard } from './content/cards';
 import { quizUnits } from './content/quiz';
 import { locateChapter, seasons } from './content/seasons';
 import { glossary } from './content/glossary';
-import { ripples } from './content/ripples';
+import { futures, verdictOf } from './content/futures';
 import { uji } from './content/uji';
 import { yunoki } from './content/yunoki';
 import { diagnose } from './lib/diagnosis';
@@ -104,21 +104,39 @@ describe('content', () => {
       });
     }
   });
-  it('どの選択肢にも、その後のシミュレーションが3段あり、最後は時代の流れにつながる', () => {
+  it('どの決断にも、選択肢ごとの未来があり、史実の道は実在する選択肢', () => {
     const known = new Set<string>();
     for (const c of allChapters)
       for (const s of c.steps) {
         if (s.kind !== 'decision') continue;
-        for (const o of s.decision.options) {
-          const r = ripples[s.decision.id]?.[o.id];
-          known.add(`${s.decision.id}.${o.id}`);
-          expect(r?.length, `${s.decision.id}.${o.id}`).toBe(3);
-          expect(r![0].kind, `${s.decision.id}.${o.id}`).toBe('もしも');
-          for (const step of r!) expect(step.text.length).toBeGreaterThan(0);
+        const f = futures[s.decision.id];
+        expect(f, s.decision.id).toBeTruthy();
+        known.add(s.decision.id);
+        const ids = s.decision.options.map((o) => o.id);
+        expect(Object.keys(f.options).sort(), s.decision.id).toEqual([...ids].sort());
+        for (const id of ids) {
+          expect(f.options[id].headline.length).toBeGreaterThan(0);
+          expect(f.options[id].steps.length, `${s.decision.id}.${id}`).toBeGreaterThanOrEqual(2);
+        }
+        if (f.mode === 'history') {
+          expect(f.historical?.length, s.decision.id).toBeGreaterThan(0);
+          for (const h of f.historical!) expect(ids, s.decision.id).toContain(h);
+          // 史実とちがう道が少なくとも1つあり、比べられる
+          expect(ids.some((id) => verdictOf(f, id) === 'different'), s.decision.id).toBe(s.decision.id === 'song-teach' ? false : true);
+        } else {
+          expect(f.historical, s.decision.id).toBeUndefined();
         }
       }
-    // 使われていないシミュレーションが残っていない
-    for (const [d, opts] of Object.entries(ripples)) for (const o of Object.keys(opts)) expect(known.has(`${d}.${o}`), `${d}.${o}`).toBe(true);
+    for (const id of Object.keys(futures)) expect(known.has(id), id).toBe(true);
+  });
+  it('過去の章では「これから」の決断を使わず、現代の章では史実の決断を使わない', () => {
+    for (const c of allChapters)
+      for (const s of c.steps) {
+        if (s.kind !== 'decision') continue;
+        const mode = futures[s.decision.id].mode;
+        if (c.year >= 2000) expect(mode, s.decision.id).toBe('future');
+        else expect(mode, s.decision.id).not.toBe('future');
+      }
   });
   it('本文の用語はすべて用語説明がある', () => {
     for (const c of allChapters) for (const s of c.steps) if (s.kind === 'scene') for (const p of s.paragraphs) if (typeof p !== 'string') expect(glossary[p.term], p.term).toBeTruthy();

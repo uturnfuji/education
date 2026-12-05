@@ -277,3 +277,10 @@ select.input { appearance: none; -webkit-appearance: none; }
 .paths { display: flex; flex-direction: column; gap: 8px; }
 .paths__btn { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 44px; padding: 10px 14px; border-radius: 12px; border: 1.5px solid var(--line); background: transparent; color: var(--label); font: inherit; font-size: 0.941rem; text-align: left; cursor: pointer; }
 .paths__btn[aria-pressed='true'] { border-color: var(--accent); background: var(--bg); }
+/* 史実と同じ／ちがう の判定 */
+.verdict { display: flex; flex-direction: column; gap: 6px; padding: 16px 20px; border-radius: 16px; border: 1.5px solid var(--line); }
+.verdict__label { font-size: 1.059rem; font-weight: 700; letter-spacing: 0.04em; }
+.verdict--same { border-color: var(--accent); }
+.verdict--same .verdict__label { color: var(--accent); }
+.verdict--different { border-style: dashed; border-color: var(--label-2); }
+.verdict--unknown, .verdict--future { border-style: dashed; }

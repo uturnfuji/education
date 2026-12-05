@@ -4,7 +4,7 @@ import { Dots, EraIndicator, FactLabel, Icon, ProgressBar, Sheet, Visual } from 
 import { cardTypeLabel, findCard } from '../content/cards';
 import { glossary } from '../content/glossary';
 import type { Chapter, Decision, FreeAnswerStep, Paragraph, PuzzleStep, Scene, Season } from '../content/types';
-import { rippleOf } from '../content/ripples';
+import { futuresOf, isHistorical, verdictOf } from '../content/futures';
 import { findChapter } from '../content/seasons';
 import { track } from '../lib/analytics';
 import { useProgress } from '../state/ProgressProvider';
@@ -217,7 +217,7 @@ function ResultView({ decision, onNext }: { decision: Decision; onNext: () => vo
       <div style={{ padding: '16px 24px 0', display: 'flex', flexDirection: 'column', gap: 24 }}>
         <p className="t-body fade-in" style={{ padding: '0 8px' }}>{mine.consequence}</p>
 
-        <RippleView decision={decision} mineId={mine.id} />
+        <FutureView decision={decision} mineId={mine.id} />
 
         <section className="fade-in fade-in--late" style={{ display: 'flex', flexDirection: 'column', gap: 14, padding: '0 8px' }} aria-label="全国のみんなの選択">
           <p className="t-caption c-3" style={{ letterSpacing: '0.12em' }}>全国のみんなは　［数値は表示例］</p>
@@ -239,65 +239,95 @@ function ResultView({ decision, onNext }: { decision: Decision; onNext: () => vo
           <p className="t-caption c-3">関連する単元：{decision.unit} ・ {decision.source}</p>
         </section>
 
-        {decision.afterward && (
-          <section className="fade-in fade-in--late" style={{ display: 'flex', gap: 12, padding: '0 8px' }}>
-            <span className="t-caption c-accent" style={{ fontWeight: 600, paddingTop: 2 }}>{decision.afterward.year}</span>
-            <div>
-              <p className="t-caption c-3">このあと歴史は</p>
-              <p className="t-callout">{decision.afterward.text}</p>
-            </div>
-          </section>
-        )}
       </div>
       <Bottom><button className="btn btn--primary" onClick={onNext}>次へ</button></Bottom>
     </>
   );
 }
 
-/* 決断のその後：選んだ道と、選ばなかった道の未来をシミュレーションでくらべる */
-function RippleView({ decision, mineId }: { decision: Decision; mineId: string }) {
+/* 決断のその後：史実どおりなら史実の未来を、ちがう選択なら「もしも」の未来をシミュレーションして解説する */
+const VERDICT = {
+  same: { label: '史実と同じ選択', lead: 'あなたの選択は、実際の歴史と同じ道でした。' },
+  different: { label: '史実とはちがう選択', lead: 'あなたの選択は、実際の歴史とはちがう道でした。' },
+  unknown: { label: '記録に残っていない選択', lead: '' },
+  future: { label: 'まだ答えの出ていない選択', lead: '' },
+} as const;
+
+function FutureView({ decision, mineId }: { decision: Decision; mineId: string }) {
+  const f = futuresOf(decision.id);
   const [viewId, setViewId] = useState(mineId);
+  if (!f) return null;
   const viewing = decision.options.find((o) => o.id === viewId) ?? decision.options[0];
-  const steps = rippleOf(decision.id, viewing.id);
+  const future = f.options[viewing.id];
+  const verdict = verdictOf(f, mineId);
+  const viewingHistory = isHistorical(f, viewing.id);
   const isMine = viewing.id === mineId;
-  if (steps.length === 0) return null;
+  const historyLabels = decision.options.filter((o) => isHistorical(f, o.id)).map((o) => `「${o.label}」`).join('と');
 
   const show = (id: string) => {
-    if (id !== mineId && id !== viewId) track('alternative_viewed', { decision: decision.id, option: id });
+    if (id !== mineId && id !== viewId) track('alternative_viewed', { decision: decision.id, option: id, historical: isHistorical(f, id) });
     setViewId(id);
   };
 
+  const heading = viewingHistory
+    ? '実際の歴史では、こうなった'
+    : f.mode === 'future'
+      ? 'この道を選んだ、これからの未来'
+      : f.mode === 'unknown'
+        ? 'この道が選ばれていたら'
+        : isMine
+          ? 'あなたの選択が、時代の答えになっていたら'
+          : 'この選択が、時代の答えになっていたら';
+
   return (
-    <section className="card fade-in fade-in--late" style={{ padding: '20px 20px 18px', display: 'flex', flexDirection: 'column', gap: 16 }} aria-label="決断のその後">
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-        <p className="t-caption c-accent spaced" style={{ fontWeight: 600 }}>{isMine ? 'あなたの決断の、その後' : 'もし、ちがう道を選んでいたら'}</p>
-        <p className="t-headline">{isMine ? `「${viewing.label}」から広がる未来` : `「${viewing.label}」を選んだ未来`}</p>
+    <section className="fade-in fade-in--late" style={{ display: 'flex', flexDirection: 'column', gap: 14 }} aria-label="選択のその後の未来">
+      <div className={`verdict verdict--${verdict}`} role="status">
+        <p className="verdict__label">{VERDICT[verdict].label}</p>
+        <p className="t-callout">
+          {VERDICT[verdict].lead}
+          {verdict === 'different' ? `史実では${historyLabels}の道が選ばれました。` : f.mode === 'history' ? '' : f.note}
+        </p>
       </div>
 
-      <ol className="ripple" key={viewing.id} aria-live="polite">
-        {steps.map((s, i) => (
-          <li key={i} className={`ripple__step fade-in ${s.kind === 'もしも' ? '' : 'ripple__step--history'}`} style={{ animationDelay: `${0.15 + i * 0.45}s` }}>
-            <span className="ripple__mark" aria-hidden="true" />
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <span style={{ alignSelf: 'flex-start' }}><FactLabel type={s.kind} text={s.when} /></span>
-              <p className="t-callout">{s.text}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
-
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <p className="t-caption c-3">道をくらべる</p>
-        <div className="paths" role="group" aria-label="道をくらべる">
-          {decision.options.map((o) => (
-            <button key={o.id} className="paths__btn" aria-pressed={o.id === viewing.id} onClick={() => show(o.id)}>
-              <span className="t-caption c-3">{o.id === mineId ? 'あなたの道' : 'もしも'}</span>
-              <span>{o.label}</span>
-            </button>
-          ))}
+      <div className="card" style={{ padding: '20px 20px 18px', display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <span style={{ alignSelf: 'flex-start' }}><FactLabel type={viewingHistory ? '史実' : 'もしも'} text={viewingHistory ? 'の未来' : 'の未来（シミュレーション）'} /></span>
+          <p className="t-footnote c-2">{heading}</p>
+          <p className="t-headline">{future.headline}</p>
+          {!isMine && <p className="t-footnote c-3">「{viewing.label}」を選んだ場合</p>}
         </div>
+
+        <ol className="ripple" key={viewing.id} aria-live="polite">
+          {future.steps.map((s, i) => (
+            <li key={i} className={`ripple__step fade-in ${viewingHistory ? 'ripple__step--history' : ''}`} style={{ animationDelay: `${0.15 + i * 0.4}s` }}>
+              <span className="ripple__mark" aria-hidden="true" />
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                <p className="t-caption c-accent" style={{ fontWeight: 600 }}>
+                  {s.when}
+                  {s.legend ? '　（言い伝え）' : ''}
+                </p>
+                <p className="t-callout">{s.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <p className="t-caption c-3">{f.mode === 'history' ? '史実の道と、もしもの道をくらべる' : 'ほかの道の未来を見る'}</p>
+          <div className="paths" role="group" aria-label="道をくらべる">
+            {decision.options.map((o) => {
+              const tags = [o.id === mineId ? 'あなたの道' : '', isHistorical(f, o.id) ? '史実の道' : f.mode === 'history' ? 'もしもの道' : ''].filter(Boolean).join(' ・ ');
+              return (
+                <button key={o.id} className="paths__btn" aria-pressed={o.id === viewing.id} onClick={() => show(o.id)}>
+                  {tags && <span className={`t-caption ${isHistorical(f, o.id) ? 'c-accent' : 'c-3'}`}>{tags}</span>}
+                  <span>{o.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        <p className="t-footnote c-3">「もしも」は、その選択が時代の答えになっていたらどうなったかを考えたシミュレーションです。実際の歴史ではありません。</p>
       </div>
-      <p className="t-footnote c-3">「もしも」は物語の中のシミュレーションです。変わるのは主人公と周りの人々の運命だけで、実際の歴史は「史実」の印の文と、下の「史実では」で確かめられます。</p>
     </section>
   );
 }
