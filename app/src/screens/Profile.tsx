@@ -97,6 +97,7 @@ export default function Profile() {
         <section className="section">
           <h2 className="t-title3 section__title">設定</h2>
           <div className="list">
+            <ListRow title="リニューアル版を試す" subtitle="没入デザイン（試作）" to="/v2" />
             <ListRow title="利用規約" subtitle="準備中" muted />
             <ListRow title="プライバシーポリシー" subtitle="準備中" muted />
             <ListRow title="計測データをコピーする" subtitle="小規模テストの回収用" onClick={exportData} />
