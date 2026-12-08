@@ -13,6 +13,9 @@
 | [docs/user-interview-students.md](docs/user-interview-students.md) | 中高生ヒアリング・アンケート項目 |
 | [docs/season-uji.md](docs/season-uji.md) | シーズン「宇治 —— 水と茶の1221年」の構成と、史実・伝承・創作の区別、監修で確かめる点 |
 | [docs/season-nara.md](docs/season-nara.md) | シーズン「奈良 —— 木の1438年」の構成、選択肢の史実クイズのしくみ、監修で確かめる点 |
+| [docs/season-konbu.md](docs/season-konbu.md) | シーズン「昆布ロード —— うま味の1000キロ」（蝦夷地・北前船・富山の売薬・うま味の発見） |
+| [docs/season-arita.md](docs/season-arita.md) | シーズン「有田 —— 白い器が世界を渡った410年」（朝鮮の陶工・伊万里の輸出・マイセン・ウィーン万博） |
+| [docs/season-yakushima.md](docs/season-yakushima.md) | シーズン「屋久島 —— 伐った森が、世界遺産になるまで」（平木の年貢・ウィルソン株・小杉谷・世界自然遺産） |
 
 ## 画面デザイン
 
@@ -40,7 +43,7 @@ npm run build    # 公開用のファイルを app/dist に作る
 
 | 場所 | 内容 |
 |---|---|
-| `app/src/content/` | 物語（柚木宿の3章、宇治の9章、奈良の7章）、決断のその後の未来と史実クイズのヒント（史実の道と、もしもの道。`futures.ts`・`futures-nara.ts`）、図鑑カード、クイズ、用語説明。地域を増やすときはここにデータを足す |
+| `app/src/content/` | 物語（柚木宿の3章、宇治の9章、奈良の7章、昆布ロード・有田・屋久島の各5章）、決断のその後の未来と史実クイズのヒント（史実の道と、もしもの道。`futures.ts`・`futures-nara.ts`・`futures-konbu.ts`・`futures-arita.ts`・`futures-yakushima.ts`）、図鑑カード、クイズ、用語説明。地域を増やすときはここにデータを足す |
 | `app/src/screens/` | 画面（はじまり、物語、年表、章を遊ぶ、地図、図鑑、学ぶ、プロフィール） |
 | `app/src/components/ui.tsx` | タブバー・画像の枠・時代表示などの共通部品 |
 | `app/src/state/` | 進み具合の保存（端末の中） |

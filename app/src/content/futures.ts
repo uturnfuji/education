@@ -10,7 +10,10 @@
  * 「史実」の文は、公開前に歴史監修を受けること。
  */
 
+import { aritaFutures } from './futures-arita';
+import { konbuFutures } from './futures-konbu';
 import { naraFutures } from './futures-nara';
+import { yakushimaFutures } from './futures-yakushima';
 
 export interface FutureStep {
   when: string;
@@ -657,7 +660,7 @@ const HINTS: Record<string, string> = {
 };
 for (const [id, hint] of Object.entries(HINTS)) baseFutures[id].hint = hint;
 
-export const futures: Record<string, DecisionFutures> = { ...baseFutures, ...naraFutures };
+export const futures: Record<string, DecisionFutures> = { ...baseFutures, ...naraFutures, ...konbuFutures, ...aritaFutures, ...yakushimaFutures };
 
 export function futuresOf(decisionId: string): DecisionFutures | undefined {
   return futures[decisionId];
