@@ -23,7 +23,7 @@ export const I = {
 /** 画面いっぱいの絵。絵が無いときは、時代の色の墨地に年号を大きく敷く */
 export function Backdrop({ scene, year, muted, blur, heavy }: { scene?: Scene; year?: number; muted?: boolean; blur?: boolean; heavy?: boolean }) {
   return (
-    <div className={`v2-bg ${heavy ? 'v2-bg--heavy' : ''}`} style={!scene && year ? { background: `radial-gradient(120% 70% at 70% 20%, ${eraTint(year)}, #0E0D0B 70%)` } : undefined}>
+    <div className={`v2-bg ${scene?.illustration && !blur ? 'v2-painted' : ''} ${heavy ? 'v2-bg--heavy' : ''}`} style={!scene && year ? { background: `radial-gradient(120% 70% at 70% 20%, ${eraTint(year)}, #0E0D0B 70%)` } : undefined}>
       {scene ? (
         <img key={scene.src + (muted ? 'm' : '')} className={`v2-bg__img ${muted ? 'v2-bg__img--muted' : ''} ${blur ? 'v2-bg__img--blur' : ''}`} src={scene.src} alt={blur ? '' : scene.alt} />
       ) : (
@@ -82,10 +82,11 @@ export function Dots({ total, on }: { total: number; on: number }) {
 
 export function TabBar() {
   const tabs = [
-    { to: V2, label: '物語', icon: I.book, end: true },
-    { to: `${V2}/map`, label: '地図', icon: I.map },
+    { to: V2, label: '旅する', icon: I.map, end: true },
+    { to: `${V2}/search`, label: '物語', icon: I.book },
+    { to: `${V2}/map`, label: '地図', icon: I.pin(true) },
     { to: `${V2}/zukan`, label: '図鑑', icon: I.grid },
-    { to: `${V2}/learn`, label: '学ぶ', icon: I.learn },
+    { to: `${V2}/learn`, label: 'クイズ', icon: I.learn },
   ];
   return (
     <nav className="v2-tabbar v2-glass" aria-label="タブ">

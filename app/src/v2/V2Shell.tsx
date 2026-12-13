@@ -1,3 +1,5 @@
+import './v2.css';
+import { Search } from './screens/Discover';
 import { useEffect } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useProgress } from '../state/ProgressProvider';
@@ -7,7 +9,7 @@ import Play from './screens/Play';
 import Season from './screens/Season';
 import { CardDetail, Learn, MapScreen, Quiz, Zukan } from './screens/Tabs';
 import { TabBar } from './ui';
-import './v2.css';
+
 
 const TAB_PATHS = [/^\/v2\/?$/, /^\/v2\/map$/, /^\/v2\/zukan$/, /^\/v2\/learn$/];
 
@@ -25,7 +27,7 @@ export default function V2Shell() {
   }, [pathname]);
 
   if (!progress.profile) return <Navigate to="/welcome" replace />;
-  const showTabs = TAB_PATHS.some((r) => r.test(pathname));
+  const showTabs = /^\/v2\/(search|me|season\/[^/]+)$/.test(pathname) || TAB_PATHS.some((r) => r.test(pathname));
 
   return (
     <div className="v2">
@@ -33,6 +35,7 @@ export default function V2Shell() {
         <Route index element={<Home />} />
         <Route path="season/:seasonId" element={<Season />} />
         <Route path="play/:seasonId/:chapterId" element={<Play />} />
+        <Route path="search" element={<Search />} />
         <Route path="map" element={<MapScreen />} />
         <Route path="zukan" element={<Zukan />} />
         <Route path="zukan/:cardId" element={<CardDetail />} />

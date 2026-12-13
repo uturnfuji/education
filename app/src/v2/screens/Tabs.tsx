@@ -1,3 +1,5 @@
+import { JapanMap } from './Discover';
+import { themes } from '../themes';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { cardTypeLabel, cards, findCard } from '../../content/cards';
@@ -6,17 +8,17 @@ import { locateChapter, seasons } from '../../content/seasons';
 import type { CardDef, CardType, QuizUnit } from '../../content/types';
 import { track } from '../../lib/analytics';
 import { useProgress } from '../../state/ProgressProvider';
-import { cardScene, chapterScene, mapScene, seasonScene, type Scene } from '../scenes';
+import { cardScene, chapterScene, seasonScene, type Scene } from '../scenes';
 import { AiBadge, Backdrop, BackLink, I, Screen, Tag, V2 } from '../ui';
 
 function chapterOf(chapterId?: string) {
   const found = locateChapter(chapterId);
-  return found ? `${found.season.name} ・ ${found.chapter.year} 第${found.chapter.number}章で登場` : '';
+  return found ? `${themes[found.season.id].name} ・ ${found.chapter.year} 第${found.chapter.number}章で登場` : '';
 }
 
 function unlockText(chapterId: string) {
   const found = locateChapter(chapterId);
-  return found ? `${found.season.name} 第${found.chapter.number}章を読むと解放` : '物語を読むと解放';
+  return found ? `${themes[found.season.id].name} 第${found.chapter.number}章を読むと解放` : '物語を読むと解放';
 }
 
 function unitScene(u: QuizUnit): Scene | undefined {
@@ -24,55 +26,28 @@ function unitScene(u: QuizUnit): Scene | undefined {
   return found ? chapterScene(found.chapter, 'opening') : undefined;
 }
 
-function Header({ caption, title, scene }: { caption: string; title: string; scene?: Scene }) {
-  return (
-    <header style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12, padding: '12px 4px 0' }}>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-        <p className="v2-caption">{caption}</p>
-        <h1 className="serif v2-title">{title}</h1>
-      </div>
-      <AiBadge scene={scene} />
-    </header>
-  );
+function Empty({title,text}:{title:string;text:string}) {
+  const {progress}=useProgress();
+  const last=seasons.find(s=>s.id===progress.last?.season) ?? seasons[seasons.length-1];
+  const chapter=last.chapters.find(c=>!progress.chapters[c.id]?.completed) ?? last.chapters[0];
+  return <Screen tabs><h1 className="serif v2-title">{title}</h1>
+    <section className="empty">
+      <img src={seasonScene(last)?.src} alt="物語の表紙（AI生成）"/>
+      <p className="v2-body">{text}</p>
+      <Link className="v2-btn v2-btn--primary" to={V2+'/play/'+last.id+'/'+chapter.id}>{progress.last?'物語に戻る':'物語を始める'}</Link>
+    </section>
+  </Screen>;
 }
 
-/* 地図：夕暮れの盆地の上に、遊んだシーズンのピンを置く */
 export function MapScreen() {
   const { progress } = useProgress();
-  const playedSeasons = seasons.filter((s) => s.chapters.some((c) => progress.chapters[c.id]));
-  const played = new Set(playedSeasons.filter((s) => !s.fictional).map((s) => s.prefecture)).size + playedSeasons.filter((s) => s.fictional).length;
-  const [pick, setPick] = useState<string | null>(playedSeasons[0]?.id ?? null);
-  const picked = seasons.find((s) => s.id === pick);
   const wish = progress.wishlist.map(findCard).filter((c): c is CardDef => !!c);
 
   return (
     <>
-      <Backdrop scene={mapScene} />
       <Screen tabs>
-        <Header caption={`遊んだ地域　${played} / 47`} title="地図" scene={mapScene} />
-        <div style={{ position: 'relative', flex: 'none', height: 300 }} aria-label="遊んだ地域の地図（イメージ）">
-          {seasons.map((s) => {
-            const on = playedSeasons.includes(s);
-            return (
-              <button key={s.id} className="v2-pin" style={{ left: s.mapPin.left, top: s.mapPin.top, opacity: on ? 1 : 0.55 }} aria-pressed={pick === s.id} onClick={() => setPick(s.id)} aria-label={`${s.name}${on ? '（遊んだ地域）' : '（まだ遊んでいない）'}`}>
-                <span className="v2-pin__dot" aria-hidden="true" />
-                <span className="v2-pin__tag">{s.name}</span>
-              </button>
-            );
-          })}
-        </div>
-        <div className="v2-spacer" />
-        {picked && (
-          <Link to={`${V2}/season/${picked.id}`} className="v2-glass v2-panel" style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }} aria-live="polite">
-            <span style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
-              <span className="v2-caption">{picked.fictional ? '架空の町' : picked.prefecture} ・ {picked.template}</span>
-              <span className="serif" style={{ fontSize: '1.1rem', fontWeight: 700 }}>{picked.name}</span>
-              <span className="v2-caption">{picked.tagline}</span>
-            </span>
-            {I.next}
-          </Link>
-        )}
-        <section className="v2-glass v2-panel" aria-label="行きたい場所">
+        <JapanMap />
+        {wish.length>0 && <details><summary>行きたい場所（{wish.length}）</summary>        <section className="v2-glass v2-panel" aria-label="行きたい場所">
           <p style={{ fontSize: '0.88rem', fontWeight: 700 }}>行きたい場所</p>
           {wish.length === 0 ? (
             <p className="v2-caption" style={{ lineHeight: 1.7 }}>物語に出てきた場所を、ここに集められます。カードを手に入れたときに「行きたい場所に追加」を押してみよう。</p>
@@ -96,7 +71,7 @@ export function MapScreen() {
               })}
             </ul>
           )}
-        </section>
+        </section></details>}
       </Screen>
     </>
   );
@@ -127,19 +102,17 @@ export function Zukan() {
   const { progress } = useProgress();
   const [tab, setTab] = useState<CardType | 'all'>('all');
   const types: CardType[] = ['person', 'place', 'thing', 'word'];
-  const list = cards.filter((c) => tab === 'all' || c.type === tab);
-  const lastGot = findCard(progress.cards[progress.cards.length - 1] ?? '');
-  const bg = lastGot ? cardScene(lastGot) : undefined;
-
+  const list = cards.filter(c=>progress.cards.includes(c.id) && (tab==='all'||c.type===tab));
+  if (!progress.cards.length) return <Empty title="図鑑" text="物語を読むと、出会った人や場所のカードがここに集まります。" />;
   return (
     <>
-      <Backdrop scene={bg} blur />
       <Screen tabs>
-        <Header caption={`集めたカード　${progress.cards.length} / ${cards.length}`} title="図鑑" />
+        <h1 className="serif v2-title">図鑑</h1>
         <div className="v2-chips" role="group" aria-label="カードの種類">
           <button className="v2-chip" aria-pressed={tab === 'all'} onClick={() => setTab('all')}>すべて</button>
           {types.map((t) => <button key={t} className="v2-chip" aria-pressed={tab === t} onClick={() => setTab(t)}>{cardTypeLabel[t]}</button>)}
         </div>
+        {!list.length && <p>この種類のカードはまだありません。</p>}
         <ul className="v2-grid2">
           {list.map((c) => {
             const got = progress.cards.includes(c.id);
@@ -211,30 +184,20 @@ export function Learn() {
   const { progress } = useProgress();
   const unlocked = quizUnits.filter((u) => progress.chapters[u.unlockChapter]?.completed);
   const pick = unlocked.find((u) => !progress.quiz[u.id]) ?? unlocked.slice().sort((a, b) => (progress.quiz[a.id].correct / progress.quiz[a.id].total) - (progress.quiz[b.id].correct / progress.quiz[b.id].total))[0];
-  const scene = pick ? unitScene(pick) : seasonScene(seasons[seasons.length - 1]);
-
+  if (!pick) return <Empty title="クイズ" text="章を読み終えると、その物語のクイズに挑戦できます。" />;
   return (
     <>
-      <Backdrop scene={scene} year={pick?.year} heavy />
       <Screen tabs>
-        <Header caption="物語で読んだことを、テストの言葉で" title="学ぶ" scene={scene} />
-        <div className="v2-spacer" style={{ minHeight: 80 }} />
-        {pick ? (
+        <h1 className="serif v2-title">クイズ</h1>
           <section className="v2-glass v2-panel" style={{ gap: 12 }}>
             <p className="v2-caption" style={{ letterSpacing: '0.08em' }}>{pick.year} {pick.era} ・ 今日の5問 ・ 約2分</p>
             <h2 className="serif" style={{ fontSize: '1.3rem', fontWeight: 700, lineHeight: 1.45 }}>{pick.title}</h2>
             <Link to={`${V2}/learn/${pick.id}`} className="v2-btn v2-btn--primary">はじめる</Link>
           </section>
-        ) : (
-          <section className="v2-glass v2-panel" style={{ gap: 12 }}>
-            <p className="v2-body" style={{ color: 'var(--paper)' }}>第1章を読み終えると、物語に出てきた言葉のクイズが解けるようになります。</p>
-            <Link to={V2} className="v2-btn v2-btn--primary">物語を読む</Link>
-          </section>
-        )}
-        <section style={{ display: 'flex', flexDirection: 'column', gap: 8 }} aria-label="単元">
+        {unlocked.length>1 && <section style={{ display: 'flex', flexDirection: 'column', gap: 8 }} aria-label="単元">
           <p className="v2-caption" style={{ padding: '0 4px', fontWeight: 700 }}>単元</p>
           <ul style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {quizUnits.map((u) => {
+            {unlocked.filter(u=>u!==pick).map((u) => {
               const open = !!progress.chapters[u.unlockChapter]?.completed;
               const rec = progress.quiz[u.id];
               const sub = open ? (rec ? `前回 ${rec.total}問中${rec.correct}問正解` : 'まだ解いていない') : unlockText(u.unlockChapter);
@@ -256,7 +219,7 @@ export function Learn() {
               );
             })}
           </ul>
-        </section>
+        </section>}
       </Screen>
     </>
   );

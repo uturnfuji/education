@@ -22,7 +22,7 @@ export default function Me() {
   return (
     <>
       <Backdrop year={new Date().getFullYear()} />
-      <Screen>
+      <Screen tabs>
         <header className="v2-top"><BackLink to={V2} label="物語にもどる" /></header>
         <div style={{ padding: '24px 4px 0', display: 'flex', flexDirection: 'column', gap: 4 }}>
           <h1 className="serif v2-title">{progress.profile?.nickname ?? ''}</h1>

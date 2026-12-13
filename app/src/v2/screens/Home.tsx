@@ -1,97 +1,96 @@
-import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { seasons } from '../../content/seasons';
-import { currentStreak } from '../../lib/streak';
+import { useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useProgress } from '../../state/ProgressProvider';
-import { currentChapter, featuredSeason } from '../../screens/helpers';
+import { currentChapter, isUnlocked } from '../../screens/helpers';
+import { seasons } from '../../content/seasons';
+import { themes } from '../themes';
+import { destinations, stops, type Stop } from '../journey';
 import { seasonScene } from '../scenes';
-import { AiBadge, Backdrop, Dots, I, PlayBar, Screen, V2 } from '../ui';
+import { I, V2 } from '../ui';
+import './home.css';
 
-/** 物語（ホーム）：シーズンを全面の絵で見せ、横スワイプで切り替える */
 export default function Home() {
-  const { progress } = useProgress();
-  const featured = featuredSeason(progress, seasons);
-  const [idx, setIdx] = useState(Math.max(0, seasons.findIndex((s) => s.id === featured.id)));
-  const swipe = useRef<HTMLDivElement>(null);
-  const streak = currentStreak(progress.streak, new Date());
+  const {progress} = useProgress();
+  const [params,set] = useSearchParams();
+  const last = stops.find(t=>t.c.id===progress.last?.chapter);
+  const resume = last && stops.find(t=>t.c===currentChapter(progress,last.s).chapter);
+  const stop = stops.find(t=>t.c.id===params.get('at')) ?? resume ?? stops.find(t=>t.c.id==='yaku-1642')!;
+  const slides = [stop,...seasons.filter(s=>s!==stop.s).map(s=>
+    stops.find(t=>t.c===currentChapter(progress,s).chapter)!
+  )];
+  return <StoryFeed key={stop.c.id} slides={slides} go={id=>set({at:id})}/>;
+}
 
-  useEffect(() => {
-    const el = swipe.current;
-    if (el) el.scrollLeft = idx * el.clientWidth;
-    // 最初の表示のときだけ、つづきのシーズンへ寄せる
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const go = (i: number) => {
-    const el = swipe.current;
-    if (!el) return;
-    el.scrollTo({ left: i * el.clientWidth, behavior: 'smooth' });
+function StoryFeed({slides,go}:{slides:Stop[];go:(id:string)=>void}) {
+  const [active,setActive]=useState(0);
+  const feed=useRef<HTMLElement>(null);
+  const jump=(i:number)=>{
+    const target=feed.current?.children[i] as HTMLElement|undefined;
+    if(target && feed.current) feed.current.scrollTo({
+      top:target.offsetTop,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'
+    });
   };
-  const onScroll = () => {
-    const el = swipe.current;
-    if (!el) return;
-    const i = Math.round(el.scrollLeft / el.clientWidth);
-    if (i !== idx) setIdx(i);
-  };
+  return <div className="feed-shell">
+    <main className="story-feed" aria-label="上下にスクロールして物語を選ぶ" ref={feed} tabIndex={0}
+      onKeyDown={e=>{
+        if(document.querySelector('dialog[open]')) return;
+        if(['ArrowDown','ArrowUp','PageDown','PageUp'].includes(e.key)){
+          e.preventDefault();
+          jump(active+(e.key.endsWith('Down')?1:-1));
+        }
+      }}
+      onScroll={e=>{
+        const el=e.currentTarget;
+        const middle=el.scrollTop+el.clientHeight/2;
+        const i=Array.from(el.children).findIndex(node=>{
+          const item=node as HTMLElement;
+          return item.offsetTop+item.offsetHeight>middle;
+        });
+        if(i>=0) setActive(i);
+      }}>
+      {slides.map(t=><Cover key={t.c.id} stop={t} go={go}/>)}
+    </main>
+    <nav className="feed-index" aria-label="物語を選ぶ">
+      {slides.map((t,i)=><button key={t.c.id} aria-label={themes[t.s.id].name+'の物語'} aria-current={active===i?'true':undefined} onClick={()=>jump(i)}/>)}
+    </nav>
+  </div>;
+}
 
-  const season = seasons[idx];
-  const scene = seasonScene(season);
-
-  return (
-    <>
-      <Backdrop scene={scene} year={season.chapters[0].year} />
-      <Screen tabs style={{ paddingLeft: 0, paddingRight: 0 }}>
-        <header className="v2-top" style={{ padding: '0 16px 0 20px' }}>
-          <p className="serif" style={{ fontSize: '1.06rem', fontWeight: 700, letterSpacing: '0.12em' }}>ときのふるさと</p>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            {streak > 0 && <span className="v2-caption">連続 {streak}日</span>}
-            <Link to={`${V2}/me`} className="v2-glass v2-iconbtn" aria-label="マイページと設定">{I.person}</Link>
-          </div>
-        </header>
-        <div style={{ padding: '0 16px', display: 'flex', justifyContent: 'flex-end', minHeight: 24 }}><AiBadge scene={scene} /></div>
-
-        <div className="v2-spacer" />
-
-        <div ref={swipe} className="v2-swipe" onScroll={onScroll} aria-label="シーズン（横にスワイプで切り替え）">
-          {seasons.map((s, i) => {
-            const { chapter, index, allDone } = currentChapter(progress, s);
-            const started = (progress.chapters[chapter.id]?.step ?? 0) > 0 || index > 0;
-            return (
-              <section key={s.id} aria-label={`シーズン ${s.name}`} aria-hidden={i !== idx} style={{ padding: '0 20px', display: 'flex', flexDirection: 'column', gap: 14, boxSizing: 'border-box' }}>
-                <p style={{ display: 'flex', gap: 8, alignItems: 'baseline' }}>
-                  <span className="v2-eyebrow">シーズン</span>
-                  <span className="v2-caption">{s.template} ・ {s.fictional ? '架空の町' : s.prefecture}</span>
-                </p>
-                <h1 className="serif v2-title v2-title--xl">{s.name}</h1>
-                <p className="v2-body">{s.tagline}</p>
-                <div className="v2-glass v2-panel">
-                  <span className="v2-caption">{allDone ? '読み終えたシーズン' : `${chapter.year}　${chapter.era}`}</span>
-                  <p className="serif" style={{ fontSize: '1.06rem', fontWeight: 700 }}>{allDone ? s.mystery.name : `第${chapter.number}章　${chapter.title}`}</p>
-                  <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <Dots total={s.chapters.length} on={s.chapters.filter((c) => progress.chapters[c.id]?.completed).length} />
-                    <span className="v2-caption">{s.chapters.filter((c) => progress.chapters[c.id]?.completed).length} / {s.chapters.length} 章</span>
-                  </span>
-                </div>
-                {s.intro.kind === '動画' && <PlayBar title={s.intro.label} seconds={s.intro.seconds} />}
-                <div style={{ display: 'flex', gap: 10 }}>
-                  <Link to={allDone ? `${V2}/season/${s.id}` : `${V2}/play/${s.id}/${chapter.id}`} tabIndex={i === idx ? 0 : -1} className="v2-btn v2-btn--primary" style={{ flex: 1 }}>
-                    {allDone ? '年表をふりかえる' : started ? 'つづきから' : `第${chapter.number}章からはじめる`}
-                  </Link>
-                  <Link to={`${V2}/season/${s.id}`} tabIndex={i === idx ? 0 : -1} className="v2-btn v2-btn--glass v2-glass" style={{ flex: 'none', width: 96 }}>年表</Link>
-                </div>
-              </section>
-            );
-          })}
-        </div>
-
-        <div role="group" aria-label="シーズンを選ぶ" style={{ display: 'flex', justifyContent: 'center', gap: 2 }}>
-          {seasons.map((s, i) => (
-            <button key={s.id} onClick={() => go(i)} aria-label={`${s.name}のシーズン`} aria-pressed={i === idx} style={{ minWidth: 44, minHeight: 44, border: 'none', background: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
-              <span style={{ width: i === idx ? 18 : 6, height: 6, borderRadius: 3, background: i === idx ? 'var(--paper)' : 'rgba(247,245,240,.4)', transition: 'width .3s' }} />
-            </button>
-          ))}
-        </div>
-      </Screen>
-    </>
-  );
+function Cover({stop,go}:{stop:Stop;go:(id:string)=>void}) {
+  const {progress}=useProgress();
+  const options = useRef<HTMLDialogElement>(null);
+  const preview = useRef<HTMLDialogElement>(null);
+  const {s,c,index,place}=stop;
+  const unlocked=isUnlocked(progress,s,index);
+  const decision=c.steps.find(step=>step.kind==='decision');
+  const {across,next,prev}=destinations(stop);
+  const start=currentChapter(progress,s).chapter;
+  const play=V2+'/play/'+s.id+'/';
+  return <article className="cover" aria-label={themes[s.id].name+'の物語'}>
+    <img className="cover-art" src={seasonScene(s)?.src} alt=""/>
+    <header><span className="serif">ときのふるさと</span><Link to={V2+'/me'} aria-label="旅の記録と設定">{I.person}</Link></header>
+    <section>
+      <small>シリーズ画 · AI生成</small>
+      <p>{themes[s.id].name}　·　{c.year}年　{place}　／　{c.protagonist.name}（{c.protagonist.age}歳）</p>
+      <h1 className="serif">{decision?.decision.prompt ?? c.title}</h1>
+      {unlocked ? <Link className="v2-btn v2-btn--primary" to={play+c.id}>{progress.chapters[c.id]?.completed?'もう一度読む':progress.chapters[c.id]?'つづきから読む':'物語を始める'} {I.next}</Link> :
+        <button className="v2-btn v2-btn--primary" onClick={()=>preview.current?.showModal()}>冒頭を読む {I.next}</button>}
+      <button className="other" onClick={()=>options.current?.showModal()}>別の時代・土地へ</button>
+    </section>
+    <dialog ref={options} aria-label="行き先を選ぶ">
+      <button className="dismiss" aria-label="閉じる" onClick={()=>options.current?.close()}>{I.close}</button>
+      <h2 className="serif">次はどこへ？</h2>
+      {[next??prev,across].map((t,i)=>t && <button className="option" key={i} onClick={()=>{
+        options.current?.close();go(t.c.id);
+      }}><span><small>{i?'同じ時代の別の土地へ':next?'同じテーマの未来へ':'同じテーマの過去へ'}</small>
+        {t.c.year}年　{t.place}</span>{I.next}</button>)}
+      <Link className="option" to={V2+'/map?at='+c.id}>地図から探す {I.next}</Link>
+    </dialog>
+    <dialog ref={preview} aria-label="章の試し読み">
+      <button className="dismiss" aria-label="閉じる" onClick={()=>preview.current?.close()}>{I.close}</button>
+      <h2 className="serif">{c.title}</h2><p>{c.opening.intro}</p>
+      <p>この章の決断は、前の章まで読むと体験できます。</p>
+      <Link className="v2-btn v2-btn--primary" to={play+start.id}>第{start.number}章から読む {I.next}</Link>
+    </dialog>
+  </article>;
 }

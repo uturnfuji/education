@@ -154,3 +154,19 @@ body.v2-body { background: #0E0D0B; }
 @media (prefers-reduced-motion: reduce) {
   .v2-bg__img, .v2-float, .v2-pop, .v2-line--now, .v2-pin[aria-pressed='true'] .v2-pin__dot { animation: none; }
 }
+
+.v2 .water-film {width:min(94vw,540px);max-height:98dvh;padding:12px;border:none;border-radius:18px;background:var(--ink);color:var(--paper)}
+.water-film::backdrop {background:#03100fef}
+.water-film video {display:block;width:100%;max-height:calc(95dvh - 146px);aspect-ratio:3/4;background:#071615;object-fit:contain;margin:10px auto;border-radius:10px}
+.water-film .v2-top {padding-left:6px}
+@media (max-width:540px) and (min-height:650px) { .water-film video {aspect-ratio:3/4.65} }
+
+/* 水の挿絵は正方形の構図を保ち、下端を本文の背景につなぐ。 */
+.v2-painted .v2-bg__img {height:auto;aspect-ratio:1;animation:none;mask-image:linear-gradient(black 72%,transparent)}
+.v2-painted .v2-bg__top {height:23%}
+.v2-painted .v2-bg__bottom {height:64%}
+.v2-painted.v2-bg--heavy .v2-bg__bottom {height:78%}
+.v2-painted + .v2-screen .v2-spacer {min-height:min(35vw,165px)}
+.v2-painted + .v2-screen .v2-top, .v2-painted + .v2-screen header {text-shadow:0 1px 5px #000}
+.v2-painted + .v2-screen:has(.v2-lines) .v2-spacer {max-height:max(165px, min(60vw, 340px))}
+.v2-painted + .v2-screen:has(.v2-lines) > div:last-child {margin-top:auto}

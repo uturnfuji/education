@@ -1,5 +1,8 @@
+import {waterArt} from '../waterArt';
+import { WaterFilm } from './WaterFilm';
+import { themes } from '../themes';
 import { useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { cardTypeLabel, findCard } from '../../content/cards';
 import { futuresOf, isHistorical, verdictOf } from '../../content/futures';
 import { glossary } from '../../content/glossary';
@@ -8,8 +11,8 @@ import type { Chapter, Decision, FreeAnswerStep, Paragraph, PuzzleStep, Scene as
 import { track } from '../../lib/analytics';
 import { useProgress } from '../../state/ProgressProvider';
 import { isUnlocked, ledgerLines, quizScore } from '../../screens/helpers';
-import { cardScene, chapterScene, type Scene } from '../scenes';
-import { AiBadge, Backdrop, CloseLink, Dots, I, PlayBar, Screen, Tag, V2 } from '../ui';
+import { cardScene, chapterScene, seasonScene, type Scene } from '../scenes';
+import { AiBadge, Backdrop, CloseLink, Dots, I, Screen, Tag, V2 } from '../ui';
 
 type Phase = 'opening' | 'step' | 'result' | 'reward' | 'end';
 
@@ -34,7 +37,9 @@ function ChapterPlayer({ season, chapter, index }: { season: Season; chapter: Ch
   const { progress, act } = useProgress();
   const saved = progress.chapters[chapter.id];
   const resumeStep = saved && !saved.completed ? saved.step : 0;
-  const [phase, setPhase] = useState<Phase>(resumeStep > 0 ? 'step' : 'opening');
+  const [params]=useSearchParams();
+  const fromFilm=chapter.id==='uji-tang' && params.get('read')==='1';
+  const [phase, setPhase] = useState<Phase>(resumeStep > 0 || fromFilm ? 'step' : 'opening');
   const [step, setStep] = useState(resumeStep);
   const total = chapter.steps.length;
   const closeTo = `${V2}/season/${season.id}`;
@@ -88,34 +93,34 @@ function ChapterPlayer({ season, chapter, index }: { season: Season; chapter: Ch
   return <FreeView key={step} chapter={chapter} step={current} header={header} onNext={goNext} />;
 }
 
-/* 章のはじまり：全面の絵（動画の場所）＋大きな年号 */
+/* 章のはじまり：時代と導入文 */
 function Opening({ season, chapter, index, onStart, closeTo }: { season: Season; chapter: Chapter; index: number; onStart: () => void; closeTo: string }) {
-  const scene = chapterScene(chapter, 'opening', chapter.keyVisual);
+  const scene = chapterScene(chapter, 'opening', chapter.keyVisual) ?? seasonScene(season);
   const prev = season.chapters[index - 1];
   return (
     <>
       <Backdrop scene={scene} year={chapter.year} />
       <Screen>
         <header className="v2-top">
-          <span className="v2-caption" style={{ letterSpacing: '0.16em' }}>{season.name} ・ 第{chapter.number}章</span>
+          <span className="v2-caption" style={{ letterSpacing: '0.16em' }}>{themes[season.id].name} ・ 第{chapter.number}章</span>
           <CloseLink to={closeTo} />
         </header>
-        <div style={{ padding: '24px 8px 0', display: 'flex', flexDirection: 'column', gap: 4 }}>
-          {prev && <span className="v2-caption">{chapter.year - prev.year}年後</span>}
-          <p className="serif" style={{ fontSize: '5.2rem', fontWeight: 700, lineHeight: 1 }}>{chapter.year}</p>
-          <p className="v2-caption" style={{ letterSpacing: '0.16em' }}>{chapter.eraName} ・ {chapter.era}</p>
-          <div style={{ paddingTop: 8 }}><AiBadge scene={scene} /></div>
-        </div>
         <div className="v2-spacer" />
         <section style={{ display: 'flex', flexDirection: 'column', gap: 14, padding: '0 4px' }}>
+          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between'}}>
+            <span className="v2-caption">{prev && (chapter.year-prev.year)+'年後 ・ '}{chapter.year}年　{chapter.era}</span>
+            <AiBadge scene={scene}/>
+          </div>
           <h1 className="serif v2-title">{chapter.title}</h1>
           <p className="v2-body" style={{ color: 'var(--paper)' }}>{chapter.opening.intro}</p>
           <p style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
             <Tag type="創作" />
             <span className="v2-caption">{chapter.protagonist.name}（{chapter.protagonist.age}） ・ {chapter.protagonist.role}</span>
           </p>
-          <PlayBar title={chapter.opening.video.label} seconds={chapter.opening.video.seconds} />
-          <button className="v2-btn v2-btn--primary" onClick={onStart}>物語をはじめる</button>
+          {chapter.id==='uji-tang' ? <>
+            <WaterFilm onRead={onStart}/>
+            <button className="v2-link" onClick={onStart}>映像を見ずに読み進める</button>
+          </> : <button className="v2-btn v2-btn--primary" onClick={onStart}>読み進める</button>}
         </section>
       </Screen>
     </>
@@ -142,7 +147,8 @@ function ParagraphText({ p }: { p: Paragraph }) {
 /* 物語：字幕のように一段落ずつ */
 function SceneView({ chapter, scene, header, onNext }: { chapter: Chapter; scene: SceneStep; header: React.ReactNode; onNext: () => void }) {
   const [shown, setShown] = useState(1);
-  const bg = chapterScene(chapter, 'scene', scene.visual);
+  const bg = chapter.id==='uji-tang' && chapter.steps[0]===scene && shown>=3
+    ? waterArt(14) : chapterScene(chapter, 'scene', scene.visual, scene);
   const all = scene.paragraphs;
   const more = shown < all.length;
   return (
@@ -182,7 +188,7 @@ function DecisionView({ chapter, decision, header, onDecide }: { chapter: Chapte
   const [hintOpen, setHintOpen] = useState(false);
   const f = futuresOf(decision.id);
   const isQuiz = f?.mode === 'history';
-  const bg = chapterScene(chapter, 'decision', decision.visual);
+  const bg = chapterScene(chapter, 'decision', decision.visual, decision);
   const confirm = () => {
     if (!picked) return;
     act.decide(decision.id, picked);
@@ -239,10 +245,12 @@ function ResultView({ chapter, decision, header, onNext }: { chapter: Chapter; d
   const viewingHistory = f ? isHistorical(f, viewing.id) : false;
   const future = f?.options[viewing.id];
   const historyLabels = f ? decision.options.filter((o) => isHistorical(f, o.id)).map((o) => `「${o.label}」`).join('と') : '';
-  const bgHist = chapterScene(chapter, 'result');
-  const bgIf = chapterScene(chapter, 'decision', decision.visual);
+  const bgHist = chapterScene(chapter, 'result', undefined, decision);
+  const bgIf = chapterScene(chapter, 'decision', decision.visual, decision);
   const showIf = f?.mode === 'history' && !viewingHistory;
-  const bg = showIf ? bgIf : bgHist;
+  const bg = decision.id==='tang-water' && viewing.id==='well' ? waterArt(109)
+    : decision.id==='uji2-bowl' && viewing.id==='korai' ? waterArt(106)
+    : showIf ? bgIf : bgHist;
 
   const show = (id: string) => {
     if (id !== mine.id && id !== viewId && f) track('alternative_viewed', { decision: decision.id, option: id, historical: isHistorical(f, id) });
@@ -333,7 +341,7 @@ function PuzzleView({ chapter, puzzle, header, onNext }: { chapter: Chapter; puz
   const [picked, setPicked] = useState<string | null>(null);
   const [wrong, setWrong] = useState<string[]>([]);
   const solved = picked === puzzle.answer || !!progress.puzzles[puzzle.id]?.solved;
-  const bg = chapterScene(chapter, 'scene', puzzle.visual);
+  const bg = chapterScene(chapter, 'scene', puzzle.visual, puzzle);
   const choose = (id: string) => {
     if (solved) return;
     const ok = id === puzzle.answer;
@@ -377,7 +385,7 @@ function PuzzleView({ chapter, puzzle, header, onNext }: { chapter: Chapter; puz
 function FreeView({ chapter, step, header, onNext }: { chapter: Chapter; step: FreeAnswerStep; header: React.ReactNode; onNext: () => void }) {
   const { progress, act } = useProgress();
   const [text, setText] = useState(progress.freeAnswers[step.id] ?? '');
-  const bg = chapterScene(chapter, 'result');
+  const bg = chapterScene(chapter, 'scene', undefined, step);
   const submit = () => {
     act.saveFree(step.id, text.trim());
     track('modern_answer_submitted', { id: step.id, length: text.trim().length });
@@ -504,6 +512,7 @@ function ChapterEnd({ season, chapter, index }: { season: Season; chapter: Chapt
           <p style={{ fontSize: '0.86rem', lineHeight: 1.75 }}>{isLast ? season.mystery.solution : chapter.clue}</p>
         </div>
 
+        <Link className="v2-btn v2-btn--glass v2-glass" to={V2+'/map?at='+chapter.id}>同じ時代の別の土地を探す</Link>
         {next && chapter.next ? (
           <button className="v2-glass" onClick={() => navigate(`${V2}/play/${season.id}/${next.id}`)} style={{ borderRadius: 18, padding: 10, display: 'flex', alignItems: 'center', gap: 12, textAlign: 'left', cursor: 'pointer', minHeight: 76 }}>
             <span style={{ flex: 'none', width: 56, height: 56, borderRadius: 12, overflow: 'hidden', background: '#1C1915', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>

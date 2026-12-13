@@ -1,3 +1,5 @@
+import { WaterFilm } from './WaterFilm';
+import { themes } from '../themes';
 import { Link, useParams } from 'react-router-dom';
 import { findSeason } from '../../content/seasons';
 import { useProgress } from '../../state/ProgressProvider';
@@ -19,22 +21,25 @@ export default function Season() {
   return (
     <>
       <Backdrop scene={scene} year={season.chapters[0].year} heavy />
-      <Screen>
+      <Screen tabs>
         <header className="v2-top">
-          <BackLink to={V2} label="物語にもどる" />
+          <BackLink to={V2} label="旅にもどる" />
+          <Link className="v2-link" to={V2+'/map?at='+season.chapters[nowIndex].id}>この時代の地図</Link>
           <AiBadge scene={scene} />
         </header>
-        <div style={{ padding: '96px 8px 8px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <p className="v2-eyebrow">{season.name} ・ {season.template}</p>
-          <h1 className="serif v2-title">{season.mystery.name}</h1>
+        <div style={{ padding: season.id==='uji' ? 'min(57vw, 270px) 8px 8px' : '96px 8px 8px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <p className="v2-eyebrow">{themes[season.id].places}</p>
+          <h1 className="serif v2-title">{themes[season.id].name} ─ {themes[season.id].title}</h1>
+          <p className="v2-body">{season.mystery.name}</p>
           <p style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <Dots total={season.mystery.total} on={solved} />
             <span className="v2-caption">手がかり {solved} / {season.mystery.total}</span>
           </p>
-          <p className="v2-body">{season.tagline}</p>
+
           {score.total > 0 && <p className="v2-caption">史実クイズ　的中 {score.hit} / {score.total}</p>}
         </div>
 
+        {season.id==='uji' && <WaterFilm/>}
         <ol aria-label="年表" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           {season.chapters.map((c, i) => {
             const open = isUnlocked(progress, season, i);

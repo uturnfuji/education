@@ -1,9 +1,11 @@
-/**
- * リニューアル版（没入デザイン）で全面に敷く絵の割り当て。
- * 今ある絵は、奈良の情景10枚（AI生成のイメージ）だけ。絵の無い場面は undefined を返し、
- * 画面は墨色の地に年号を大きく出す「絵の無い没入表示」になる。
- * 物語データの VisualSpec に src が入れば、そちらを優先して使う（AI生成ではない素材として扱う）。
- */
+import {waterArt,waterCards,waterChapter} from './waterArt';
+/** シリーズ表紙と奈良の各場面の画像。登録済みの素材を優先する。 */
+import yunokiCover from './assets/covers/yunoki.jpg';
+import ujiCover from './assets/covers/uji.jpg';
+import naraCover from './assets/covers/nara.jpg';
+import konbuCover from './assets/covers/konbu.jpg';
+import aritaCover from './assets/covers/arita.jpg';
+import yakushimaCover from './assets/covers/yakushima.jpg';
 import type { CardDef, Chapter, Season, VisualSpec } from '../content/types';
 import apprentice from './assets/apprentice.jpg';
 import basin from './assets/basin.jpg';
@@ -21,6 +23,7 @@ export interface Scene {
   alt: string;
   /** AI生成のイメージか（画面に「イメージ（AI生成）」と表示する） */
   ai: boolean;
+  illustration?: boolean;
 }
 
 const ai = (src: string, alt: string): Scene => ({ src, alt, ai: true });
@@ -39,7 +42,14 @@ const IMG = {
 };
 
 /** シーズンの代表の絵 */
-const SEASON: Record<string, Scene> = { nara: IMG.pagoda };
+const SEASON: Record<string, Scene> = {
+  yunoki: ai(yunokiCover, 'イメージ：冬の宿場町でお椀を運ぶお糸'),
+  uji: ai(ujiCover, 'イメージ：宇治の茶畑で茶葉を持つさよ'),
+  nara: ai(naraCover, 'イメージ：寺の建立現場で木材を担ぐ大工見習い'),
+  konbu: ai(konbuCover, 'イメージ：箱館の帆船で綱を持つ金蔵'),
+  arita: ai(aritaCover, 'イメージ：伊万里の港で磁器を手にするおさよ'),
+  yakushima: ai(yakushimaCover, 'イメージ：屋久島の巨木を見上げる与市'),
+};
 
 /** 章ごとの絵（章のはじまり・物語・決断・答え合わせ・章の終わり） */
 interface ChapterScenes { opening: Scene; scene: Scene; decision: Scene; result: Scene; end: Scene }
@@ -61,18 +71,19 @@ export function seasonScene(season: Season): Scene | undefined {
 
 export type ChapterPart = keyof ChapterScenes;
 
-export function chapterScene(chapter: Chapter, part: ChapterPart, spec?: VisualSpec): Scene | undefined {
-  return fromSpec(spec) ?? CHAPTER[chapter.id]?.[part];
+export function chapterScene(chapter: Chapter, part: ChapterPart, spec?: VisualSpec, subject?:unknown): Scene | undefined {
+  return fromSpec(spec) ?? waterChapter(chapter,part,subject) ?? CHAPTER[chapter.id]?.[part];
 }
 
 /** 決断の「もしもの道」で使う、同じ場面の色を落とした表示は CSS で行う */
 
 export const mapScene: Scene = IMG.basin;
 
-/** 図鑑カードの絵：素材が無いあいだは、奈良のカードだけ種類に近いイメージを使う */
+/** 図鑑カードの絵：素材が無いあいだは、奈良のカードは種類に近いイメージを使う */
 export function cardScene(card: CardDef): Scene | undefined {
   const own = fromSpec(card.visual);
   if (own) return own;
+  if (waterCards[card.id]) return waterArt(waterCards[card.id]);
   if (!card.id.startsWith('n-')) return undefined;
   if (card.type === 'place') return card.chapter === 'nara-711' || card.chapter === 'nara-1949' ? IMG.corridor : IMG.temple;
   if (card.type === 'thing') return card.chapter === 'nara-2026' || card.chapter === 'nara-1949' ? IMG.beam : IMG.tiles;
